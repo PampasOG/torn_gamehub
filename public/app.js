@@ -76,7 +76,7 @@ function header() {
   const link = (href, label) => h('a', { href, class: hash === href || (href !== '#/' && hash.startsWith(href)) ? 'on' : '' }, label);
   topEl.replaceChildren(...[
     h('a', { class: 'brand', href: '#/' }, logo(), h('span', {}, h('span', { class: 't1' }, 'The Next Level'), h('span', { class: 't2' }, 'Games'))),
-    me ? h('nav', {}, link('#/', 'Games'), link('#/leaders', 'Leaderboards'), me.isAdmin ? link('#/admin', 'Admin') : null) : h('nav'),
+    me ? h('nav', {}, link('#/', 'Games'), link('#/leaders', 'Leaderboards'), link('#/ideas', 'Ideas'), me.isAdmin ? link('#/admin', 'Admin') : null) : h('nav'),
     me ? h('span', { class: 'who' }, `${me.name} [${me.id}]`) : null,
     me ? h('button', { class: 'ghost', onclick: async () => { forgetKey(); await api('/api/logout', {}); me = null; route(); } }, 'Log out') : null,
   ].filter(Boolean));
@@ -473,8 +473,8 @@ async function renderLeaders() {
 // ---------- admin ----------
 function adminTabs(active) {
   const tab = (id, label, hash) => h('button', { class: active === id ? 'on' : '', onclick: () => { location.hash = hash; } }, label);
-  return h('div', { class: 'tabs' }, tab('flags', 'Anti-cheat', '#/admin'), tab('schedule', 'Schedule', '#/admin/schedule'),
-    tab('riddles', 'Riddles', '#/admin/riddles'), tab('words', 'Wordle words', '#/admin/words'), tab('factions', 'Factions', '#/admin/factions'));
+  return h('div', { class: 'tabs' }, tab('flags', 'Anti-cheat', '#/admin'), tab('players', 'Players', '#/admin/players'), tab('schedule', 'Schedule', '#/admin/schedule'),
+    tab('riddles', 'Riddles', '#/admin/riddles'), tab('words', 'Wordle words', '#/admin/words'), tab('ideas', 'Ideas inbox', '#/admin/ideas'), tab('factions', 'Factions', '#/admin/factions'));
 }
 
 async function renderScheduleAdmin() {
@@ -507,6 +507,114 @@ async function renderScheduleAdmin() {
         h('div', { class: 'row' }, h('button', { class: 'ghost', onclick: () => { const c = prompt('This deletes all results and restarts the schedule. Type RESET to continue.'); if (c) act('/api/admin/reset', { confirm: c }); } }, 'Full reset'))));
   }
   app.replaceChildren(h('h1', {}, 'Admin'), adminTabs('schedule'), msg, body);
+  draw();
+}
+
+const STATUS_LABEL = { new: 'New', seen: 'Seen', planned: 'Planned', done: 'Done', declined: 'Not doing' };
+
+async function renderIdeas() {
+  let data = await api('/api/ideas');
+  const msg = h('div', { class: 'msg' });
+  const list = h('div');
+  const cat = h('select', {}, ...data.categories.map((c) => h('option', { value: c }, c)));
+  const text = h('textarea', { placeholder: 'Your idea, game suggestion, or anything you would like to see. Please keep it friendly.', maxlength: '1000' });
+  async function send() {
+    try {
+      const r = await api('/api/ideas', { category: cat.value, text: text.value });
+      data = { ...data, ideas: r.ideas }; text.value = '';
+      msg.className = 'msg ok'; msg.textContent = 'Thanks! Your idea has been sent.';
+    } catch (ex) { msg.className = 'msg err'; msg.textContent = ex.message; }
+    draw();
+  }
+  function draw() {
+    list.replaceChildren(data.ideas.length ? h('div', { class: 'panel' }, h('h3', {}, 'Your ideas'),
+      ...data.ideas.map((i) => h('div', { class: 'idea' },
+        h('div', { class: 'row' }, h('span', { class: 'badge' }, i.category), h('span', { class: `badge ${i.status === 'done' ? 'done' : i.status === 'new' ? '' : 'live'}` }, STATUS_LABEL[i.status] || i.status),
+          h('span', { class: 'muted small' }, new Date(i.createdAt).toLocaleDateString())),
+        h('p', {}, i.text),
+        i.reply ? h('p', { class: 'reply' }, `Reply: ${i.reply}`) : null))) : h('p', { class: 'muted small' }, 'You have not sent any ideas yet.'));
+  }
+  app.replaceChildren(h('div', { class: 'panel' }, h('h1', {}, 'Ideas and requests'),
+    h('p', { class: 'muted' }, 'Want a new game, a change, or found a bug? Tell us. An admin reads every one.'),
+    h('label', {}, 'Type'), cat, h('label', {}, 'Your idea'), text,
+    h('div', { class: 'row' }, h('button', { onclick: send }, 'Send idea')), msg), list);
+  draw();
+}
+
+async function renderIdeasAdmin() {
+  let data = await api('/api/admin/ideas');
+  let filter = 'open';
+  const msg = h('div', { class: 'msg' });
+  const body = h('div');
+  async function call(path, method, payload) {
+    const res = await fetch(path, { method, headers: { 'content-type': 'application/json' }, body: payload ? JSON.stringify(payload) : undefined, credentials: 'same-origin' });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(j.error || 'Request failed');
+    return j;
+  }
+  async function save(id, status, reply) {
+    try { data = await call(`/api/admin/ideas/${id}`, 'PUT', { status, reply }); msg.className = 'msg ok'; msg.textContent = 'Saved.'; } catch (ex) { msg.className = 'msg err'; msg.textContent = ex.message; }
+    draw();
+  }
+  async function remove(id) {
+    try { data = await call(`/api/admin/ideas/${id}`, 'DELETE'); msg.textContent = ''; } catch (ex) { msg.className = 'msg err'; msg.textContent = ex.message; }
+    draw();
+  }
+  function draw() {
+    const shown = data.ideas.filter((i) => (filter === 'open' ? ['new', 'seen', 'planned'].includes(i.status) : filter === 'all' ? true : i.status === filter));
+    const bar = h('div', { class: 'tabs' }, ...[['open', `Open (${data.ideas.filter((i) => ['new', 'seen', 'planned'].includes(i.status)).length})`], ['done', 'Done'], ['declined', 'Not doing'], ['all', 'All']]
+      .map(([id, label]) => h('button', { class: filter === id ? 'on' : '', onclick: () => { filter = id; draw(); } }, label)));
+    body.replaceChildren(bar, ...(shown.length ? shown.map((i) => {
+      const reply = h('input', { type: 'text', placeholder: 'Reply shown to the player (optional)', maxlength: '500', value: i.reply || '' });
+      const status = h('select', {}, ...Object.keys(STATUS_LABEL).map((k) => h('option', { value: k, selected: k === i.status ? '' : null }, STATUS_LABEL[k])));
+      return h('div', { class: 'panel idea' },
+        h('div', { class: 'row' }, h('b', {}, i.name), h('span', { class: 'muted small' }, `${i.faction || 'no faction'} · ID ${i.userId} · ${new Date(i.createdAt).toLocaleString()}`),
+          h('span', { class: 'badge' }, i.category), i.status === 'new' ? h('span', { class: 'badge warn' }, 'New') : null),
+        h('p', {}, i.text), reply,
+        h('div', { class: 'row' }, status,
+          h('button', { class: 'small', onclick: () => save(i.id, status.value, reply.value) }, 'Save'),
+          h('button', { class: 'ghost small', onclick: () => { if (confirm('Delete this idea?')) remove(i.id); } }, 'Delete')));
+    }) : [h('p', { class: 'muted' }, 'Nothing here.')]));
+  }
+  app.replaceChildren(h('h1', {}, 'Admin'), adminTabs('ideas'), msg, body);
+  draw();
+}
+
+async function renderPlayersAdmin() {
+  let data = await api('/api/admin/players');
+  let q = '';
+  const msg = h('div', { class: 'msg' });
+  const body = h('div');
+  const logBox = h('div');
+  const search = h('input', { type: 'text', placeholder: 'Search players by name', oninput: (e) => { q = e.target.value.toLowerCase(); draw(); } });
+  async function showLog(p) {
+    const r = await api(`/api/admin/user/${p.id}`);
+    logBox.replaceChildren(h('div', { class: 'panel scroll' }, h('h3', {}, `Recent submissions: ${p.name}`),
+      r.log.length ? h('table', {}, h('thead', {}, h('tr', {}, ['When (TCT)', 'Game', 'Day', 'Input', 'Result'].map((x) => h('th', {}, x)))),
+        h('tbody', {}, r.log.map((a) => h('tr', {}, h('td', {}, new Date(a.ts).toISOString().replace('T', ' ').slice(0, 19)), h('td', {}, a.game), h('td', {}, a.day), h('td', {}, a.input), h('td', {}, a.correct === 1 ? 'ok' : a.correct === 0 ? 'wrong' : 'rejected'))))) : h('p', { class: 'muted small' }, 'No submissions.')));
+    logBox.scrollIntoView();
+  }
+  async function clearPlayer(p) {
+    const c = prompt(`This deletes ALL scores, results and logs for ${p.name} and re-ranks the players behind them. Type CLEAR to continue.`);
+    if (!c) return;
+    try {
+      const r = await api(`/api/admin/players/${p.id}/clear`, { confirm: c });
+      data = r; msg.className = 'msg ok'; msg.textContent = `Cleared ${p.name}: ${r.removed} puzzle result${r.removed === 1 ? '' : 's'} removed.`;
+    } catch (ex) { msg.className = 'msg err'; msg.textContent = ex.message; }
+    draw();
+  }
+  function draw() {
+    const rows = data.players.filter((p) => !q || p.name.toLowerCase().includes(q) || String(p.id).includes(q)).map((p) => h('tr', {},
+      h('td', {}, p.name), h('td', { class: 'muted small' }, `${p.faction || ''} · ${p.id}`),
+      h('td', { class: 'n' }, p.finished), h('td', { class: 'n' }, p.points), h('td', { class: 'n' }, p.attempts),
+      h('td', {}, h('div', { class: 'actions' },
+        h('button', { class: 'ghost small', onclick: () => showLog(p) }, 'Log'),
+        h('button', { class: 'small', onclick: () => clearPlayer(p) }, 'Clear scores')))));
+    body.replaceChildren(h('div', { class: 'panel scroll' }, h('h3', {}, 'Players'),
+      h('p', { class: 'muted small' }, 'Clear scores removes everything a player has done (results, points and logs) and moves the players behind them up. The player can still log in and play again.'),
+      search, h('table', {}, h('thead', {}, h('tr', {}, ['Player', 'Faction · ID', 'Finished', 'Points', 'Submissions', ''].map((x, i) => h('th', { class: i > 1 && i < 5 ? 'n' : '' }, x)))), h('tbody', {}, rows))));
+  }
+  app.replaceChildren(h('h1', {}, 'Admin'), adminTabs('players'), msg, body, logBox);
   draw();
 }
 
@@ -682,10 +790,9 @@ async function renderAdmin() {
     rows.length ? h('table', {}, h('thead', {}, h('tr', {}, head.map((x) => h('th', {}, x)))), h('tbody', {}, rows)) : h('p', { class: 'muted small' }, 'Nothing flagged.'));
   app.replaceChildren(
     h('h1', {}, 'Admin'), adminTabs('flags'),
-    h('p', { class: 'muted small' }, 'These are signals, not proof. Fast times can be genuine and shared IPs can be family or a faction hall. Click a name for their submission log.'),
+    h('p', { class: 'muted small' }, 'These are signals, not proof, as fast times can be genuine. Click a name for their submission log. You can clear scores for any player on the Players tab.'),
     sec('Suspiciously fast finishes', `Under ${d.thresholds.wordle}s Wordle, ${d.thresholds.unscramble}s Unscramble, ${d.thresholds.wordsearch}s Search, ${d.thresholds.riddle}s Riddle from first opening the puzzle.`,
       ['Player', 'Game', 'Day', 'Seconds', 'Tries'], d.fast.map((r) => h('tr', {}, h('td', {}, link(r)), h('td', {}, r.game), h('td', {}, r.day), h('td', {}, r.seconds.toFixed(1)), h('td', {}, r.attempts)))),
-    sec('Several players on one network', 'Same hashed IP used by more than one account.', ['Players', 'Accounts'], d.sharedIp.map((r) => h('tr', {}, h('td', {}, r.players), h('td', {}, r.n)))),
     sec('Heavy guessing', '25+ misses on one puzzle (looks like brute forcing).', ['Player', 'Game', 'Day', 'Submissions', 'Misses'], d.heavy.map((r) => h('tr', {}, h('td', {}, link(r)), h('td', {}, r.game), h('td', {}, r.day), h('td', {}, r.submissions), h('td', {}, r.misses)))),
     sec('Wordle in one guess, repeatedly', 'Solved on the first guess two or more times.', ['Player', 'Times'], d.oneShot.map((r) => h('tr', {}, h('td', {}, link(r)), h('td', {}, r.n)))),
     log);
@@ -700,6 +807,9 @@ const routes = {
   '#/admin/schedule': renderScheduleAdmin,
   '#/admin/factions': renderFactionsAdmin,
   '#/admin/words': renderWordsAdmin,
+  '#/admin/players': renderPlayersAdmin,
+  '#/admin/ideas': renderIdeasAdmin,
+  '#/ideas': renderIdeas,
   '#/play/wordsearch': renderWordsearch,
   '#/play/riddle': renderRiddle,
   '#/play/wordle': renderWordle,

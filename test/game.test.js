@@ -228,7 +228,7 @@ test('rate limit and admin flags', async () => {
     const flags = await t.api('alice', 'GET', '/api/admin/flags');
     assert.equal(flags.status, 200);
     assert.ok(flags.json.fast.length >= 1);
-    assert.ok(flags.json.sharedIp.length >= 1); // both test users share 127.0.0.1
+    assert.equal(flags.json.sharedIp, undefined); // shared networks are no longer flagged
   } finally { t.close(); }
 });
 
@@ -467,5 +467,57 @@ test('admin Wordle words are used first, one per day, and are valid guesses', as
     const fv = await t.api('alice', 'GET', '/api/admin/factions');
     assert.ok(fv.json.factions[0].players.length >= 2);
     assert.equal(fv.json.factions[0].name, 'Test Faction');
+  } finally { t.close(); }
+});
+
+test('ideas: players send them, admins see and answer them, limits apply', async () => {
+  const t = await start(P, MON);
+  try {
+    await login(t, 'alice'); await login(t, 'bob');
+    assert.equal((await t.api('nobody', 'POST', '/api/ideas', { category: 'Bug', text: 'hello there' })).status, 401);
+    assert.equal((await t.api('bob', 'POST', '/api/ideas', { category: 'Bug', text: 'hi' })).status, 400);
+    const ok = await t.api('bob', 'POST', '/api/ideas', { category: 'New game', text: 'Add a Torn crossword please <b>x</b>' });
+    assert.equal(ok.status, 200);
+    assert.equal(ok.json.ideas.length, 1);
+    assert.equal((await t.api('bob', 'GET', '/api/admin/ideas')).status, 403);
+    const inbox = await t.api('alice', 'GET', '/api/admin/ideas');
+    assert.equal(inbox.json.newCount, 1);
+    assert.equal(inbox.json.ideas[0].name, 'Bob');
+    const id = inbox.json.ideas[0].id;
+    assert.equal((await t.api('alice', 'PUT', `/api/admin/ideas/${id}`, { status: 'bogus' })).status, 400);
+    await t.api('alice', 'PUT', `/api/admin/ideas/${id}`, { status: 'planned', reply: 'Great idea, working on it' });
+    const mine = await t.api('bob', 'GET', '/api/ideas');
+    assert.equal(mine.json.ideas[0].status, 'planned');
+    assert.equal(mine.json.ideas[0].reply, 'Great idea, working on it');
+    // other players cannot see it
+    assert.equal((await t.api('alice', 'GET', '/api/ideas')).json.ideas.length, 0);
+    for (let i = 0; i < 4; i++) assert.equal((await t.api('bob', 'POST', '/api/ideas', { category: 'Other', text: `idea number ${i} here` })).status, 200);
+    assert.equal((await t.api('bob', 'POST', '/api/ideas', { category: 'Other', text: 'one too many today' })).status, 429);
+  } finally { t.close(); }
+});
+
+test('admin can clear one player and the players behind them move up', async () => {
+  const t = await start(P, MON);
+  try {
+    await login(t, 'alice'); await login(t, 'bob'); await login(t, 'cara');
+    const answer = t.content.wordle[0];
+    for (const who of ['bob', 'cara', 'alice']) {            // bob finishes first, then cara, then alice
+      t.tick(2000);
+      await t.api(who, 'GET', '/api/games/wordle');
+      t.tick(2000);
+      const r = await t.api(who, 'POST', '/api/games/wordle/submit', { input: answer });
+      assert.equal(r.json.finished, true);
+    }
+    const before = (await t.api('alice', 'GET', '/api/leaderboards/points?period=week')).json.rows;
+    assert.deepEqual(before.map((r) => [r.name, r.total]), [['Bob', 10], ['Cara', 6], ['Alice', 3]]);
+    assert.equal((await t.api('cara', 'POST', '/api/admin/players/2/clear', { confirm: 'CLEAR' })).status, 403);
+    assert.equal((await t.api('alice', 'POST', '/api/admin/players/2/clear', { confirm: 'x' })).status, 400);
+    const cleared = await t.api('alice', 'POST', '/api/admin/players/2/clear', { confirm: 'CLEAR' });
+    assert.equal(cleared.status, 200);
+    assert.equal(cleared.json.removed, 1);
+    const after = (await t.api('alice', 'GET', '/api/leaderboards/points?period=week')).json.rows;
+    assert.deepEqual(after.map((r) => [r.name, r.total]), [['Cara', 10], ['Alice', 6]]);
+    const list = await t.api('alice', 'GET', '/api/admin/players');
+    assert.equal(list.json.players.find((p) => p.name === 'Bob').finished, 0);
   } finally { t.close(); }
 });

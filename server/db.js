@@ -81,6 +81,18 @@ function open(file) {
       day INTEGER PRIMARY KEY,
       word_id INTEGER REFERENCES wordle_words(id)
     );
+    -- Ideas and requests from players, answered by admins.
+    CREATE TABLE IF NOT EXISTS ideas (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL REFERENCES users(id),
+      category TEXT NOT NULL,
+      text TEXT NOT NULL,
+      created_at INTEGER NOT NULL,
+      status TEXT NOT NULL DEFAULT 'new',   -- new | seen | planned | done | declined
+      reply TEXT,
+      updated_at INTEGER
+    );
+    CREATE INDEX IF NOT EXISTS ideas_user ON ideas(user_id, created_at);
     -- Every submission, right or wrong, for anti-cheat review.
     CREATE TABLE IF NOT EXISTS attempts (
       id INTEGER PRIMARY KEY AUTOINCREMENT,

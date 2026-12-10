@@ -8,6 +8,7 @@ const torn = require('./torn');
 const { createAuth } = require('./auth');
 const { createService } = require('./service');
 const { createRiddles } = require('./riddles');
+const { createIdeas } = require('./ideas');
 const { createWordleWords } = require('./wordlewords');
 const { UserError } = require('./games/wordle');
 const schedule = require('./schedule');
@@ -39,6 +40,7 @@ function createApp({ db, content, fetchImpl = fetch, now = Date.now }) {
   const svc = createService({ db, content, now });
   const riddles = createRiddles({ db, now });
   const words = createWordleWords({ db, now });
+  const ideas = createIdeas({ db, now });
   app.use(auth.loadUser);
 
   // Block cross-site POSTs (the session cookie is also SameSite=Lax).
@@ -105,6 +107,22 @@ function createApp({ db, content, fetchImpl = fetch, now = Date.now }) {
     if (!Number.isInteger(id)) throw new UserError('Bad id.');
     return id;
   };
+  // ----- players -----
+  app.get('/api/admin/players', admin, (_req, res) => res.json({ players: svc.players() }));
+  app.post('/api/admin/players/:id/clear', admin, (req, res) => {
+    if (!req.body || req.body.confirm !== 'CLEAR') return res.status(400).json({ error: 'Type CLEAR to confirm.' });
+    const removed = svc.clearPlayer(idOf(req));
+    res.json({ removed, players: svc.players() });
+  });
+
+  // ----- ideas and requests -----
+  const needUserIdeas = auth.requireUser;
+  app.get('/api/ideas', needUserIdeas, (req, res) => res.json({ ideas: ideas.mine(req.user.id), categories: ideas.CATEGORIES }));
+  app.post('/api/ideas', needUserIdeas, (req, res) => { ideas.add(req.user, req.body); res.json({ ok: true, ideas: ideas.mine(req.user.id) }); });
+  app.get('/api/admin/ideas', admin, (_req, res) => res.json(ideas.all()));
+  app.put('/api/admin/ideas/:id', admin, (req, res) => { ideas.update(idOf(req), req.body); res.json(ideas.all()); });
+  app.delete('/api/admin/ideas/:id', admin, (req, res) => { ideas.remove(idOf(req)); res.json(ideas.all()); });
+
   // ----- release schedule -----
   const GAME_IDS = ['wordle', 'unscramble', 'wordsearch', 'riddle'];
   const GAME_NAMES = ['Wordle', 'Unscrambler', 'Word Search', 'Riddle'];

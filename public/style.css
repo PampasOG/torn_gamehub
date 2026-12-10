@@ -148,3 +148,9 @@ tr.top1 td:nth-child(2) { color: var(--white); font-weight: 700; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .legend i { width: 16px; height: 16px; border-radius: 3px; display: inline-block; }
 .legend .c { background: var(--correct); } .legend .p { background: var(--present); } .legend .a { background: var(--absent); border: 1px solid var(--steel); }
+
+select { background: #0b0808; color: var(--text); border: 1px solid var(--steel); border-radius: 3px; padding: 9px 10px; font: inherit; max-width: 100%; }
+select:focus { outline: 2px solid var(--red); }
+.idea p { margin: 8px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.idea .reply { color: var(--ember); border-left: 3px solid var(--red); padding-left: 10px; }
+.idea + .idea { border-top: 1px solid var(--line); padding-top: 10px; }

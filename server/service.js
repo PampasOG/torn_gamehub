@@ -251,9 +251,6 @@ function createService({ db, content, now = Date.now }) {
         WHERE p.game=? AND p.finished_at IS NOT NULL AND (p.finished_at - p.started_at) < ? * 1000
         ORDER BY seconds ASC LIMIT 100`, game, secs));
     }
-    const sharedIp = q(`SELECT a.ip_hash, GROUP_CONCAT(DISTINCT u.name) AS players, COUNT(DISTINCT a.user_id) AS n
-      FROM attempts a JOIN users u ON u.id=a.user_id WHERE a.ip_hash IS NOT NULL
-      GROUP BY a.ip_hash HAVING n > 1 ORDER BY n DESC LIMIT 50`);
     const heavy = q(`SELECT u.id, u.name, p.game, p.puzzle_day AS day, COUNT(a.id) AS submissions,
         SUM(CASE WHEN a.correct <= 0 THEN 1 ELSE 0 END) AS misses
       FROM attempts a JOIN plays p ON p.user_id=a.user_id AND p.game=a.game AND p.puzzle_day=a.puzzle_day
@@ -261,14 +258,41 @@ function createService({ db, content, now = Date.now }) {
       HAVING misses >= 25 ORDER BY misses DESC LIMIT 50`);
     const oneShot = q(`SELECT u.id, u.name, COUNT(*) AS n FROM plays p JOIN users u ON u.id=p.user_id
       WHERE p.game='wordle' AND p.finished_at IS NOT NULL AND p.attempts = 1 GROUP BY u.id HAVING n >= 2 ORDER BY n DESC LIMIT 50`);
-    return { fast, sharedIp, heavy, oneShot, thresholds: config.suspiciousSeconds };
+    return { fast, heavy, oneShot, thresholds: config.suspiciousSeconds };
+  }
+
+  // Everyone who has logged in, with totals, for the admin Players tab.
+  function players() {
+    return db.prepare(`SELECT u.id, u.name, u.faction_name AS faction, u.last_login AS lastLogin,
+        COALESCE(SUM(CASE WHEN p.finished_at IS NOT NULL THEN 1 ELSE 0 END), 0) AS finished,
+        COALESCE(SUM(p.points + p.bonus_points), 0) AS points,
+        (SELECT COUNT(*) FROM attempts a WHERE a.user_id = u.id) AS attempts
+      FROM users u LEFT JOIN plays p ON p.user_id = u.id GROUP BY u.id ORDER BY points DESC, u.name COLLATE NOCASE`).all();
+  }
+
+  // Deletes every play and attempt of one player, then re-ranks the puzzles they had scored on so
+  // the players behind them move up and get the points they would have had.
+  function clearPlayer(userId) {
+    const rerank = (game, day) => {
+      const rows = db.prepare(`SELECT user_id FROM plays WHERE game=? AND puzzle_day=? AND counted=1 AND finished_at IS NOT NULL
+        ORDER BY finished_at ASC, rowid ASC`).all(game, day);
+      const upd = db.prepare('UPDATE plays SET rank=?, points=? WHERE user_id=? AND game=? AND puzzle_day=?');
+      rows.forEach((r, i) => upd.run(i + 1, config.rankPoints[i] ?? config.participationPoints, r.user_id, game, day));
+    };
+    return db.transaction(() => {
+      const affected = db.prepare('SELECT DISTINCT game, puzzle_day AS day FROM plays WHERE user_id=? AND counted=1').all(userId);
+      db.prepare('DELETE FROM attempts WHERE user_id=?').run(userId);
+      const removed = db.prepare('DELETE FROM plays WHERE user_id=?').run(userId).changes;
+      for (const a of affected) rerank(a.game, a.day);
+      return removed;
+    })();
   }
 
   function userLog(id) {
     return db.prepare(`SELECT game, puzzle_day AS day, ts, input, correct FROM attempts WHERE user_id=? ORDER BY ts DESC LIMIT 300`).all(id);
   }
 
-  return { listGames, nextDropAt, view, submit, points, monthly, fun, flags, userLog };
+  return { players, clearPlayer, listGames, nextDropAt, view, submit, points, monthly, fun, flags, userLog };
 }
 
 module.exports = { createService };
