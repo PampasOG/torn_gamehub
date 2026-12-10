@@ -12,7 +12,10 @@ const { createApp } = require('../server/app');
 // Fake Torn API: key -> profile body.
 function fakeTorn(profiles) {
   return async (url) => {
-    const key = new URL(url).searchParams.get('key');
+    const u = new URL(url);
+    const key = u.searchParams.get('key');
+    const fm = u.pathname.match(/\/faction\/(\d+)/);
+    if (fm) return { json: async () => (profiles[key] ? { ID: Number(fm[1]), name: `Faction ${fm[1]}`, tag: 'TST', members: { 1: {}, 2: {} } } : { error: { code: 2, error: 'Incorrect key' } }) };
     const p = profiles[key];
     const body = p ? { player_id: p.id, name: p.name, faction: { faction_id: p.factionId, faction_name: p.faction } }
       : { error: { code: 2, error: 'Incorrect key' } };

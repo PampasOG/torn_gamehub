@@ -8,6 +8,7 @@ const torn = require('./torn');
 const { createAuth } = require('./auth');
 const { createService } = require('./service');
 const { createRiddles } = require('./riddles');
+const { createWordleWords } = require('./wordlewords');
 const { UserError } = require('./games/wordle');
 const schedule = require('./schedule');
 const { weekStart, monthOf } = schedule;
@@ -37,6 +38,7 @@ function createApp({ db, content, fetchImpl = fetch, now = Date.now }) {
   const auth = createAuth(db);
   const svc = createService({ db, content, now });
   const riddles = createRiddles({ db, now });
+  const words = createWordleWords({ db, now });
   app.use(auth.loadUser);
 
   // Block cross-site POSTs (the session cookie is also SameSite=Lax).
@@ -142,30 +144,56 @@ function createApp({ db, content, fetchImpl = fetch, now = Date.now }) {
       db.prepare('DELETE FROM attempts').run();
       db.prepare('DELETE FROM plays').run();
       db.prepare('DELETE FROM riddle_schedule').run();
+      db.prepare('DELETE FROM wordle_schedule').run();
       schedule.resetPlan();
     })();
     res.json(scheduleView());
   });
 
   // ----- allowed factions -----
-  const factionsView = () => ({
-    fromEnv: config.allowedFactions,
-    added: db.prepare('SELECT id, entry, added_at AS addedAt FROM allowed_factions ORDER BY id').all(),
-    players: db.prepare('SELECT faction_id AS id, faction_name AS name, COUNT(*) AS n FROM users GROUP BY faction_id, faction_name ORDER BY n DESC').all(),
-  });
+  const factionsView = () => {
+    const users = db.prepare('SELECT id, name, faction_id AS factionId, faction_name AS factionName, first_seen AS firstSeen, last_login AS lastLogin FROM users ORDER BY last_login DESC').all();
+    const byFaction = new Map();
+    for (const u of users) {
+      const key = `${u.factionId}|${u.factionName}`;
+      if (!byFaction.has(key)) byFaction.set(key, { id: u.factionId, name: u.factionName, players: [] });
+      byFaction.get(key).players.push({ id: u.id, name: u.name, firstSeen: u.firstSeen, lastLogin: u.lastLogin });
+    }
+    return {
+      fromEnv: config.allowedFactions,
+      added: db.prepare('SELECT id, entry, label, added_at AS addedAt FROM allowed_factions ORDER BY id').all(),
+      factions: [...byFaction.values()].sort((x, y) => y.players.length - x.players.length),
+    };
+  };
   app.get('/api/admin/factions', admin, (_req, res) => res.json(factionsView()));
   app.post('/api/admin/factions', admin, (req, res) => {
     const entry = String((req.body && req.body.entry) || '').trim();
     if (!entry || entry.length > 60) return res.status(400).json({ error: 'Enter a faction ID (numbers) or the exact faction name.' });
     if (/^\d+$/.test(entry) && entry.length > 9) return res.status(400).json({ error: 'That does not look like a faction ID.' });
-    db.prepare('INSERT OR IGNORE INTO allowed_factions (entry, added_by, added_at) VALUES (?, ?, ?)').run(entry, req.user.id, now());
+    const label = String((req.body && req.body.label) || '').trim().slice(0, 80) || null;
+    db.prepare('INSERT OR IGNORE INTO allowed_factions (entry, label, added_by, added_at) VALUES (?, ?, ?, ?)').run(entry, label, req.user.id, now());
     res.json(factionsView());
+  });
+  // Confirms a faction ID by asking Torn for its name. The admin's key is used for this one request only.
+  app.post('/api/admin/factions/lookup', admin, async (req, res, next) => {
+    try {
+      const key = String((req.body && req.body.apiKey) || '').trim();
+      if (!/^[A-Za-z0-9]{16}$/.test(key)) throw new torn.TornError('Enter a valid 16 character Torn API key.');
+      res.json(await torn.fetchFaction(String((req.body && req.body.id) || '').trim(), key, fetchImpl));
+    } catch (e) { next(e); }
   });
   app.delete('/api/admin/factions/:id', admin, (req, res) => {
     db.prepare('DELETE FROM allowed_factions WHERE id = ?').run(Number(req.params.id) || 0);
     res.json(factionsView());
   });
 
+  // ----- Wordle answer words -----
+  app.get('/api/admin/words', admin, (_req, res) => res.json(words.list()));
+  app.post('/api/admin/words', admin, (req, res) => {
+    const r = words.bulk(req.body && req.body.text, req.user.id);
+    res.json({ ...r, ...words.list() });
+  });
+  app.delete('/api/admin/words/:id', admin, (req, res) => { words.remove(idOf(req)); res.json(words.list()); });
   app.get('/api/admin/riddles', admin, (_req, res) => res.json(riddles.list()));
   app.post('/api/admin/riddles', admin, (req, res) => { riddles.add(req.body, req.user.id); res.json(riddles.list()); });
   app.post('/api/admin/riddles/bulk', admin, (req, res) => {

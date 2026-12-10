@@ -433,3 +433,39 @@ test('admin can clear all scores without touching the schedule', async () => {
     assert.equal((await t.api('alice', 'GET', '/api/games/wordle')).status, 200); // still live
   } finally { t.close(); }
 });
+
+test('admin Wordle words are used first, one per day, and are valid guesses', async () => {
+  const t = await start(P, MON);
+  try {
+    await login(t, 'alice'); await login(t, 'bob');
+    assert.equal((await t.api('bob', 'POST', '/api/admin/words', { text: 'pampa' })).status, 403);
+    const add = await t.api('alice', 'POST', '/api/admin/words', { text: 'pampa, zqxjv\nbad word 12345 toolong' });
+    assert.equal(add.json.added, 2);
+    assert.ok(add.json.errors.length >= 2);
+    // today's puzzle was not opened yet, so the first admin word takes today
+    t.tick(1000);
+    const v = await t.api('alice', 'GET', '/api/games/wordle');
+    assert.equal(v.status, 200);
+    const right = await t.api('alice', 'POST', '/api/games/wordle/submit', { input: 'zqxjv' }); // not a dictionary word, but a custom word is guessable
+    assert.notEqual(right.json.message, 'Not in the word list.');
+    const miss = await t.api('alice', 'POST', '/api/games/wordle/submit', { input: 'pampa' });
+    assert.equal(miss.json.ok !== false, true);
+    // wrong guess against a custom answer reports a pattern; word listing shows status
+    const list = await t.api('alice', 'GET', '/api/admin/words');
+    assert.equal(list.json.words.find((w) => w.word === 'pampa').status, 'live');
+    // a used word cannot be removed, an upcoming one can
+    const used = list.json.words.find((w) => w.status === 'live');
+    assert.equal((await t.api('alice', 'DELETE', `/api/admin/words/${used.id}`)).status, 409);
+    const next = list.json.words.find((w) => w.status === 'upcoming');
+    assert.equal((await t.api('alice', 'DELETE', `/api/admin/words/${next.id}`)).status, 200);
+    // faction lookup confirms the name via Torn without storing the key
+    const look = await t.api('alice', 'POST', '/api/admin/factions/lookup', { id: '10739', apiKey: KEYS.alice });
+    assert.equal(look.status, 200, JSON.stringify(look.json));
+    assert.equal(look.json.name, 'Faction 10739');
+    assert.equal((await t.api('alice', 'POST', '/api/admin/factions/lookup', { id: 'abc', apiKey: KEYS.alice })).status, 400);
+    assert.equal((await t.api('alice', 'POST', '/api/admin/factions/lookup', { id: '5', apiKey: 'bad' })).status, 400);
+    const fv = await t.api('alice', 'GET', '/api/admin/factions');
+    assert.ok(fv.json.factions[0].players.length >= 2);
+    assert.equal(fv.json.factions[0].name, 'Test Faction');
+  } finally { t.close(); }
+});

@@ -1,5 +1,6 @@
 'use strict';
 const config = require('./config');
+const { isCustomWord } = require('./wordlewords');
 const { currentPuzzle, nextDrop, weekStart, monthOf, DAY } = require('./schedule');
 const { games, byId, contentFor } = require('./games');
 const { UserError } = require('./games/wordle');
@@ -80,7 +81,7 @@ function createService({ db, content, now = Date.now }) {
     }
 
     const ts = now();
-    const res = game.submit(state, input, data, { valid: content.valid });
+    const res = game.submit(state, input, data, { valid: { has: (w) => content.valid.has(w) || isCustomWord(db, w) } });
     const logged = typeof input === 'object' ? JSON.stringify(input) : String(input);
     logAttempt.run(user.id, game.id, puzzle.day, ts, logged.slice(0, 60).toLowerCase(),
       res.rejected ? -1 : res.correct ? 1 : 0, ip);

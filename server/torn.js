@@ -64,6 +64,34 @@ async function fetchProfile(apiKey, fetchImpl = fetch) {
   return normaliseProfile(body);
 }
 
+// Looks up a faction by ID with the given key (public info only). The key is used once and never kept.
+async function fetchFaction(factionId, apiKey, fetchImpl = fetch) {
+  if (!/^\d{1,9}$/.test(String(factionId))) throw new TornError('Enter a faction ID (numbers only).');
+  const url = `${config.tornApiBase}/faction/${factionId}?selections=basic&comment=TornFactionGames&key=${encodeURIComponent(apiKey)}`;
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 8000);
+  let body;
+  try {
+    const res = await fetchImpl(url, { signal: ctl.signal, headers: { accept: 'application/json' } });
+    body = await res.json();
+  } catch (e) {
+    throw new TornError('Could not reach the Torn API. Try again shortly.', 502);
+  } finally {
+    clearTimeout(timer);
+  }
+  if (body && body.error) throw new TornError(ERROR_TEXT[body.error.code] || `Torn said: ${body.error.error || 'error'}`, 400);
+  const b = body && body.basic && typeof body.basic === 'object' ? body.basic : body;
+  const name = pick(b, 'name');
+  if (!name) throw new TornError('Torn did not return a faction for that ID.', 404);
+  const members = pick(b, 'members');
+  return {
+    id: Number(pick(b, 'ID', 'id') ?? factionId),
+    name: String(name),
+    tag: pick(b, 'tag') ? String(pick(b, 'tag')) : '',
+    members: members && typeof members === 'object' ? Object.keys(members).length : (Number(members) || null),
+  };
+}
+
 function isFactionAllowed(profile, allowed = config.allowedFactions) {
   if (!allowed.length) return false; // closed by default
   const name = profile.factionName.trim().toLowerCase();
@@ -73,4 +101,4 @@ function isFactionAllowed(profile, allowed = config.allowedFactions) {
   });
 }
 
-module.exports = { fetchProfile, normaliseProfile, isFactionAllowed, TornError };
+module.exports = { fetchFaction, fetchProfile, normaliseProfile, isFactionAllowed, TornError };

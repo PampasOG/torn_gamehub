@@ -69,6 +69,18 @@ function open(file) {
       added_by INTEGER,
       added_at INTEGER NOT NULL
     );
+    -- Extra Wordle answers typed in by admins (5 letters). They are used first, one per day, then the built-in list.
+    CREATE TABLE IF NOT EXISTS wordle_words (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      word TEXT NOT NULL UNIQUE,
+      added_by INTEGER,
+      added_at INTEGER NOT NULL
+    );
+    -- Which answer each puzzle day got. word_id NULL means the built-in list was used that day.
+    CREATE TABLE IF NOT EXISTS wordle_schedule (
+      day INTEGER PRIMARY KEY,
+      word_id INTEGER REFERENCES wordle_words(id)
+    );
     -- Every submission, right or wrong, for anti-cheat review.
     CREATE TABLE IF NOT EXISTS attempts (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -83,6 +95,8 @@ function open(file) {
     CREATE INDEX IF NOT EXISTS attempts_play ON attempts(user_id, game, puzzle_day);
     CREATE INDEX IF NOT EXISTS attempts_ip ON attempts(ip_hash);
   `);
+  const cols = db.prepare('PRAGMA table_info(allowed_factions)').all().map((c) => c.name);
+  if (!cols.includes('label')) db.exec('ALTER TABLE allowed_factions ADD COLUMN label TEXT');
   return db;
 }
 

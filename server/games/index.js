@@ -12,7 +12,10 @@ const byId = Object.fromEntries(games.map((g) => [g.id, g]));
 function contentFor(game, day, ctx) {
   const { contentIndex } = require('../schedule');
   const { content } = ctx;
-  if (game.id === 'wordle') return content.wordle[contentIndex(day, content.wordle.length)];
+  if (game.id === 'wordle') {
+    const custom = ctx.db ? require('../wordlewords').customWordFor(ctx.db, day) : null;
+    return custom || content.wordle[contentIndex(day, content.wordle.length)];
+  }
   if (game.id === 'unscramble') return content.unscramble[contentIndex(day, content.unscramble.length)];
   if (game.id === 'wordsearch') return content.wordsearch[contentIndex(day, content.wordsearch.length)];
   if (game.getContent) return game.getContent(day, ctx);

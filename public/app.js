@@ -474,7 +474,7 @@ async function renderLeaders() {
 function adminTabs(active) {
   const tab = (id, label, hash) => h('button', { class: active === id ? 'on' : '', onclick: () => { location.hash = hash; } }, label);
   return h('div', { class: 'tabs' }, tab('flags', 'Anti-cheat', '#/admin'), tab('schedule', 'Schedule', '#/admin/schedule'),
-    tab('riddles', 'Riddles', '#/admin/riddles'), tab('factions', 'Factions', '#/admin/factions'));
+    tab('riddles', 'Riddles', '#/admin/riddles'), tab('words', 'Wordle words', '#/admin/words'), tab('factions', 'Factions', '#/admin/factions'));
 }
 
 async function renderScheduleAdmin() {
@@ -510,11 +510,11 @@ async function renderScheduleAdmin() {
   draw();
 }
 
-async function renderFactionsAdmin() {
-  let d = await api('/api/admin/factions');
+async function renderWordsAdmin() {
+  let data = await api('/api/admin/words');
   const msg = h('div', { class: 'msg' });
   const body = h('div');
-  const input = h('input', { type: 'text', placeholder: 'Faction ID (numbers) or exact faction name', maxlength: '60' });
+  const box = h('textarea', { placeholder: 'Five letter words, separated by spaces, commas or new lines. Usernames work if they are five letters a to z.' });
   async function call(path, method, payload) {
     const res = await fetch(path, { method, headers: { 'content-type': 'application/json' }, body: payload ? JSON.stringify(payload) : undefined, credentials: 'same-origin' });
     const j = await res.json().catch(() => ({}));
@@ -522,24 +522,93 @@ async function renderFactionsAdmin() {
     return j;
   }
   async function add() {
-    try { d = await api('/api/admin/factions', { entry: input.value }); input.value = ''; msg.className = 'msg ok'; msg.textContent = 'Added.'; } catch (ex) { msg.className = 'msg err'; msg.textContent = ex.message; }
+    try {
+      const r = await api('/api/admin/words', { text: box.value });
+      data = r; box.value = '';
+      msg.className = r.errors.length ? 'msg err' : 'msg ok';
+      msg.textContent = `Added ${r.added}.${r.errors.length ? ` Skipped: ${r.errors.slice(0, 5).join(' ')}` : ''}`;
+    } catch (ex) { msg.className = 'msg err'; msg.textContent = ex.message; }
     draw();
   }
   async function remove(id) {
-    try { d = await call(`/api/admin/factions/${id}`, 'DELETE'); msg.textContent = ''; } catch (ex) { msg.className = 'msg err'; msg.textContent = ex.message; }
+    try { data = await call(`/api/admin/words/${id}`, 'DELETE'); msg.textContent = ''; } catch (ex) { msg.className = 'msg err'; msg.textContent = ex.message; }
     draw();
   }
   function draw() {
+    const fmt = (ms) => new Date(ms).toISOString().slice(0, 10);
+    const rows = data.words.map((w) => h('tr', {}, h('td', {}, w.word.toUpperCase()), h('td', {}, fmt(w.releaseAt)),
+      h('td', {}, h('span', { class: `badge ${w.status === 'live' ? 'live' : w.status === 'past' ? '' : 'warn'}` }, w.status)),
+      h('td', {}, w.projected ? h('button', { class: 'ghost small', onclick: () => remove(w.id) }, 'Remove') : null)));
     body.replaceChildren(
+      h('div', { class: 'panel' }, h('h3', {}, 'Add Wordle answers'),
+        h('p', { class: 'muted small' }, 'These are used first, one per day, then the built-in Torn list. Players can guess any real word to find letters, and your added words count as valid guesses too.'),
+        box, h('div', { class: 'row' }, h('button', { onclick: add }, 'Add words'))),
+      h('div', { class: 'panel scroll' }, h('h3', {}, `Queued answers (${data.upcoming} still to come)`),
+        data.words.length ? h('table', {}, h('thead', {}, h('tr', {}, ['Word', 'Release', 'Status', ''].map((x) => h('th', {}, x)))), h('tbody', {}, rows)) : h('p', { class: 'muted' }, 'None added. The built-in Torn list is used.')));
+  }
+  app.replaceChildren(h('h1', {}, 'Admin'), adminTabs('words'), msg, body);
+  draw();
+}
+
+async function renderFactionsAdmin() {
+  let d = await api('/api/admin/factions');
+  let found = null; // result of a lookup waiting to be confirmed
+  const msg = h('div', { class: 'msg' });
+  const body = h('div');
+  const input = h('input', { type: 'text', placeholder: 'Faction ID (numbers), or an exact faction name', maxlength: '60' });
+  const keyInput = h('input', { type: 'password', autocomplete: 'off', placeholder: 'Your Torn API key (used once to look up the name, not stored)', maxlength: '16' });
+  async function call(path, method, payload) {
+    const res = await fetch(path, { method, headers: { 'content-type': 'application/json' }, body: payload ? JSON.stringify(payload) : undefined, credentials: 'same-origin' });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(j.error || 'Request failed');
+    return j;
+  }
+  const say = (cls, text) => { msg.className = `msg ${cls}`; msg.textContent = text; };
+  async function lookup() {
+    const v = input.value.trim();
+    found = null;
+    if (!/^\d+$/.test(v)) { // names cannot be looked up, add them directly
+      try { d = await api('/api/admin/factions', { entry: v }); input.value = ''; say('ok', 'Added by name. Names must match the faction exactly.'); } catch (ex) { say('err', ex.message); }
+      return draw();
+    }
+    const key = savedKey() || keyInput.value.trim();
+    if (!key) { say('err', 'Enter your API key so Torn can look the faction up.'); return draw(); }
+    try { found = await api('/api/admin/factions/lookup', { id: v, apiKey: key }); say('', ''); } catch (ex) { say('err', `${ex.message} You can still add the ID without confirming.`); found = { id: Number(v), name: null }; }
+    draw();
+  }
+  async function confirmAdd() {
+    try { d = await api('/api/admin/factions', { entry: String(found.id), label: found.name || '' }); input.value = ''; found = null; say('ok', 'Added.'); } catch (ex) { say('err', ex.message); }
+    draw();
+  }
+  async function remove(id) {
+    try { d = await call(`/api/admin/factions/${id}`, 'DELETE'); say('', ''); } catch (ex) { say('err', ex.message); }
+    draw();
+  }
+  const allowedMatch = (f) => {
+    const all = [...d.fromEnv, ...d.added.map((a) => a.entry)].map((x) => String(x).toLowerCase());
+    return all.includes(String(f.id)) || all.includes(String(f.name || '').toLowerCase());
+  };
+  function draw() {
+    const confirmBox = found ? h('div', { class: 'panel' },
+      found.name ? h('p', {}, h('b', {}, found.name), found.tag ? ` [${found.tag}]` : '', ` (ID ${found.id})${found.members ? `, ${found.members} members` : ''}`) : h('p', {}, `Faction ID ${found.id} (not confirmed with Torn)`),
+      h('p', { class: 'muted small' }, 'Is this the faction you meant?'),
+      h('div', { class: 'row' }, h('button', { onclick: confirmAdd }, 'Yes, allow this faction'), h('button', { class: 'ghost', onclick: () => { found = null; draw(); } }, 'Cancel'))) : null;
+    const when = (ms) => new Date(ms).toLocaleString();
+    body.replaceChildren(...[
       h('div', { class: 'panel' }, h('h3', {}, 'Allowed factions'),
         h('p', { class: 'muted small' }, 'Players can log in if their faction matches one of these. Admins can always log in.'),
         h('div', { class: 'scroll' }, h('table', {}, h('tbody', {},
           ...d.fromEnv.map((e) => h('tr', {}, h('td', {}, e), h('td', { class: 'muted' }, 'set in .env on the server'), h('td'))),
-          ...d.added.map((a) => h('tr', {}, h('td', {}, a.entry), h('td', { class: 'muted' }, 'added here'),
+          ...d.added.map((a) => h('tr', {}, h('td', {}, a.entry), h('td', { class: 'muted' }, a.label ? `${a.label}, added here` : 'added here'),
             h('td', {}, h('button', { class: 'ghost small', onclick: () => { if (confirm(`Remove ${a.entry}?`)) remove(a.id); } }, 'Remove'))))))),
-        h('form', { onsubmit: (e) => { e.preventDefault(); add(); } }, input, h('div', { class: 'row' }, h('button', { type: 'submit' }, 'Add faction')))),
-      h('div', { class: 'panel' }, h('h3', {}, 'Players who have logged in'),
-        d.players.length ? h('table', {}, h('tbody', {}, d.players.map((p) => h('tr', {}, h('td', {}, p.name || '(no faction)'), h('td', { class: 'muted' }, p.id == null ? '' : p.id), h('td', { class: 'n' }, p.n))))) : h('p', { class: 'muted small' }, 'Nobody yet.')));
+        h('form', { onsubmit: (e) => { e.preventDefault(); lookup(); } }, input, savedKey() ? h('p', { class: 'muted small' }, 'Using the key saved in this browser for the lookup.') : keyInput,
+          h('div', { class: 'row' }, h('button', { type: 'submit' }, 'Look up faction')))),
+      confirmBox,
+      h('div', { class: 'panel' }, h('h3', {}, 'Who has logged in'),
+        d.factions.length ? d.factions.map((f) => h('div', {},
+          h('h3', {}, `${f.name || '(no faction)'} `, h('span', { class: 'muted small' }, f.id ? `ID ${f.id} · ` : '', `${f.players.length} player${f.players.length === 1 ? '' : 's'} · `),
+            h('span', { class: `badge ${allowedMatch(f) ? 'live' : 'warn'}` }, allowedMatch(f) ? 'allowed' : 'not on the list')),
+          h('table', {}, h('tbody', {}, f.players.map((p) => h('tr', {}, h('td', {}, p.name), h('td', { class: 'muted' }, p.id), h('td', { class: 'muted small' }, `last seen ${when(p.lastLogin)}`))))))) : h('p', { class: 'muted small' }, 'Nobody yet.'))].filter(Boolean));
   }
   app.replaceChildren(h('h1', {}, 'Admin'), adminTabs('factions'), msg, body);
   draw();
@@ -630,6 +699,7 @@ const routes = {
   '#/admin/riddles': renderRiddlesAdmin,
   '#/admin/schedule': renderScheduleAdmin,
   '#/admin/factions': renderFactionsAdmin,
+  '#/admin/words': renderWordsAdmin,
   '#/play/wordsearch': renderWordsearch,
   '#/play/riddle': renderRiddle,
   '#/play/wordle': renderWordle,
