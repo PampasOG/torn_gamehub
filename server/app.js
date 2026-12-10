@@ -4,13 +4,14 @@ const cookieParser = require('cookie-parser');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const path = require('path');
-const config = require('./config');
 const torn = require('./torn');
 const { createAuth } = require('./auth');
 const { createService } = require('./service');
 const { createRiddles } = require('./riddles');
 const { UserError } = require('./games/wordle');
-const { weekStart, monthOf, currentPuzzle, daySchedule } = require('./schedule');
+const schedule = require('./schedule');
+const { weekStart, monthOf } = schedule;
+const config = require('./config');
 
 function createApp({ db, content, fetchImpl = fetch, now = Date.now }) {
   const app = express();
@@ -32,6 +33,7 @@ function createApp({ db, content, fetchImpl = fetch, now = Date.now }) {
   app.use(express.json({ limit: '64kb' }));
   app.use(cookieParser());
 
+  schedule.bind(db);
   const auth = createAuth(db);
   const svc = createService({ db, content, now });
   const riddles = createRiddles({ db, now });
@@ -60,7 +62,7 @@ function createApp({ db, content, fetchImpl = fetch, now = Date.now }) {
       const key = String((req.body && req.body.apiKey) || '').trim();
       if (!/^[A-Za-z0-9]{16}$/.test(key)) throw new torn.TornError('Torn API keys are 16 letters and numbers.');
       const profile = await torn.fetchProfile(key, fetchImpl);
-      if (!torn.isFactionAllowed(profile)) {
+      if (!config.adminIds.includes(profile.id) && !torn.isFactionAllowed(profile, [...config.allowedFactions, ...db.prepare('SELECT entry FROM allowed_factions').all().map((r) => r.entry)])) {
         throw new torn.TornError('Sorry, these games are only open to approved factions.', 403);
       }
       auth.login(profile, req, res);
@@ -101,13 +103,60 @@ function createApp({ db, content, fetchImpl = fetch, now = Date.now }) {
     if (!Number.isInteger(id)) throw new UserError('Bad id.');
     return id;
   };
-  app.get('/api/admin/schedule', admin, (_req, res) => {
-    const names = ['Wordle', 'Unscrambler', 'Word Search', 'Riddle'];
-    const cur = Math.max(0, currentPuzzle(1, now()).day);
-    const days = Array.from({ length: 7 }, (_, i) => cur + i).map((d) => ({ day: d,
-      drops: daySchedule(d, 4).map((x) => ({ game: names[x.game - 1], at: x.at })) }));
-    res.json({ days });
+  // ----- release schedule -----
+  const GAME_IDS = ['wordle', 'unscramble', 'wordsearch', 'riddle'];
+  const GAME_NAMES = ['Wordle', 'Unscrambler', 'Word Search', 'Riddle'];
+  const scheduleView = () => {
+    const t = now();
+    return {
+      now: t,
+      games: GAME_IDS.map((id, i) => { const p = schedule.currentPuzzle(i + 1, t);
+        return { id, name: GAME_NAMES[i], state: p.state, day: p.day, releasedAt: p.releasedAt, nextReleaseAt: p.nextReleaseAt }; }),
+      upcoming: schedule.upcoming(12, t).map((r) => ({ game: GAME_NAMES[r.game - 1], day: r.day, at: r.at })),
+    };
+  };
+  app.get('/api/admin/schedule', admin, (_req, res) => res.json(scheduleView()));
+  app.post('/api/admin/drop', admin, (req, res) => {
+    const which = String((req.body && req.body.game) || '');
+    if (which === 'all') schedule.dropAll(now());
+    else {
+      const idx = GAME_IDS.indexOf(which);
+      if (idx < 0) return res.status(400).json({ error: 'Unknown game.' });
+      schedule.manualDrop(idx + 1, now());
+    }
+    res.json(scheduleView());
   });
+  // Wipes results and the release plan (not players, riddles or allowed factions). For clearing out test runs.
+  app.post('/api/admin/reset', admin, (req, res) => {
+    if (!req.body || req.body.confirm !== 'RESET') return res.status(400).json({ error: 'Type RESET to confirm.' });
+    db.transaction(() => {
+      db.prepare('DELETE FROM attempts').run();
+      db.prepare('DELETE FROM plays').run();
+      db.prepare('DELETE FROM riddle_schedule').run();
+      schedule.resetPlan();
+    })();
+    res.json(scheduleView());
+  });
+
+  // ----- allowed factions -----
+  const factionsView = () => ({
+    fromEnv: config.allowedFactions,
+    added: db.prepare('SELECT id, entry, added_at AS addedAt FROM allowed_factions ORDER BY id').all(),
+    players: db.prepare('SELECT faction_id AS id, faction_name AS name, COUNT(*) AS n FROM users GROUP BY faction_id, faction_name ORDER BY n DESC').all(),
+  });
+  app.get('/api/admin/factions', admin, (_req, res) => res.json(factionsView()));
+  app.post('/api/admin/factions', admin, (req, res) => {
+    const entry = String((req.body && req.body.entry) || '').trim();
+    if (!entry || entry.length > 60) return res.status(400).json({ error: 'Enter a faction ID (numbers) or the exact faction name.' });
+    if (/^\d+$/.test(entry) && entry.length > 9) return res.status(400).json({ error: 'That does not look like a faction ID.' });
+    db.prepare('INSERT OR IGNORE INTO allowed_factions (entry, added_by, added_at) VALUES (?, ?, ?)').run(entry, req.user.id, now());
+    res.json(factionsView());
+  });
+  app.delete('/api/admin/factions/:id', admin, (req, res) => {
+    db.prepare('DELETE FROM allowed_factions WHERE id = ?').run(Number(req.params.id) || 0);
+    res.json(factionsView());
+  });
+
   app.get('/api/admin/riddles', admin, (_req, res) => res.json(riddles.list()));
   app.post('/api/admin/riddles', admin, (req, res) => { riddles.add(req.body, req.user.id); res.json(riddles.list()); });
   app.post('/api/admin/riddles/bulk', admin, (req, res) => {

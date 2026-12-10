@@ -21,7 +21,11 @@ async function login(t, who) {
   assert.equal(r.status, 200, JSON.stringify(r.json));
 }
 
+const scheduleMod = require('../server/schedule');
+const { open: openDb } = require('../server/db');
+
 test('schedule staggers games into 6 hour slots', () => {
+  scheduleMod.bind(openDb(':memory:'));
   const t0 = Date.parse('2026-12-14T00:30:00Z');
   assert.equal(currentPuzzle(1, t0).day, 0);
   assert.equal(currentPuzzle(2, t0).state, 'not_started');
@@ -330,30 +334,87 @@ test('leaderboard lists all four games', async () => {
   } finally { t.close(); }
 });
 
-test('shuffled schedule: each game releases once per day, in a different order on different days', () => {
+test('shuffled schedule: each cycle drops every game once, six hours apart, in varying order', () => {
   const config = require('../server/config');
-  const { slotIndex, releaseAt, currentPuzzle, nextDrop, DAY } = require('../server/schedule');
+  const { currentPuzzle, nextDrop, upcoming, HOUR } = scheduleMod;
   config.shuffleSlots = true;
   try {
+    scheduleMod.bind(openDb(':memory:'));
+    const t0 = Date.parse('2026-12-14T00:00:00Z');
+    const rows = upcoming(40, t0 - 1);
     const orders = new Set();
-    for (let d = 0; d < 30; d++) {
-      const slots = [1, 2, 3, 4].map((g) => slotIndex(g, d)).sort();
-      assert.deepEqual(slots, [0, 1, 2, 3]);
-      orders.add([1, 2, 3, 4].map((g) => slotIndex(g, d)).join(''));
-      for (const g of [1, 2, 3, 4]) {
-        const r = releaseAt(g, d), next = releaseAt(g, d + 1);
-        assert.ok(r >= Date.parse('2026-12-14T00:00:00Z') + d * DAY && r < Date.parse('2026-12-14T00:00:00Z') + (d + 1) * DAY);
-        // just before and at the release instant
-        assert.equal(currentPuzzle(g, r).day, d);
-        assert.equal(currentPuzzle(g, r).nextReleaseAt, next);
-        if (d > 0) assert.equal(currentPuzzle(g, r - 1).day, d - 1);
-      }
+    for (let c = 0; c < 10; c++) {
+      const chunk = rows.slice(c * 4, c * 4 + 4);
+      assert.deepEqual(chunk.map((r) => r.game).sort(), [1, 2, 3, 4]);
+      chunk.forEach((r, i) => assert.equal(r.at, t0 + (c * 4 + i) * 6 * HOUR));
+      orders.add(chunk.map((r) => r.game).join(''));
     }
-    assert.ok(orders.size > 5, 'order should vary day to day');
-    // the next drop is always the earliest upcoming release across the games
+    assert.ok(orders.size > 3, 'order should vary');
     const t = Date.parse('2026-12-16T03:00:00Z');
-    const upcoming = [1, 2, 3, 4].map((g) => currentPuzzle(g, t).nextReleaseAt);
-    assert.equal(nextDrop(4, t), Math.min(...upcoming));
-    assert.ok(nextDrop(4, t) - t <= 42 * 3600 * 1000);
+    const nexts = [1, 2, 3, 4].map((g) => currentPuzzle(g, t).nextReleaseAt);
+    assert.equal(nextDrop(4, t), Math.min(...nexts));
+    assert.ok(nextDrop(4, t) - t <= 6 * HOUR);
   } finally { config.shuffleSlots = false; }
+});
+
+test('manual drop restarts the 6 hour clock; drop all releases everything now', () => {
+  const { bind, currentPuzzle, manualDrop, dropAll, upcoming, nextDrop, HOUR } = scheduleMod;
+  bind(openDb(':memory:'));
+  const before = Date.parse('2026-12-10T05:00:00Z'); // before the start date: nothing is live
+  assert.equal(currentPuzzle(3, before).state, 'not_started');
+  manualDrop(3, before);
+  const p = currentPuzzle(3, before);
+  assert.equal(p.state, 'live');
+  assert.equal(p.day, 0);
+  assert.equal(p.releasedAt, before);
+  assert.equal(nextDrop(4, before), before + 6 * HOUR);
+  assert.equal(currentPuzzle(1, before).state, 'not_started');
+  const next = upcoming(4, before);
+  assert.deepEqual(next.map((r) => r.at), [1, 2, 3, 4].map((i) => before + i * 6 * HOUR));
+  assert.ok(!next.slice(0, 3).some((r) => r.game === 3), 'dropped game does not repeat within its cycle');
+  dropAll(before);
+  for (const g of [1, 2, 3, 4]) assert.equal(currentPuzzle(g, before).state, 'live');
+  assert.equal(nextDrop(4, before), before + 6 * HOUR);
+});
+
+
+test('admin: add allowed factions, drop games by hand, reset test data', async () => {
+  const t = await start(P, MON);
+  try {
+    await login(t, 'alice'); // ADMIN_IDS=1
+    await login(t, 'bob');
+    // the outsider is refused until an admin adds their faction
+    assert.equal((await t.api('x', 'POST', '/api/login', { apiKey: 'XXXXXXXXXXXXXXXX' })).status, 403);
+    assert.equal((await t.api('bob', 'POST', '/api/admin/factions', { entry: '1' })).status, 403);
+    const add = await t.api('alice', 'POST', '/api/admin/factions', { entry: '1' });
+    assert.equal(add.status, 200);
+    assert.equal(add.json.added.length, 1);
+    assert.equal((await t.api('x', 'POST', '/api/login', { apiKey: 'XXXXXXXXXXXXXXXX' })).status, 200);
+    const del = await t.api('alice', 'DELETE', `/api/admin/factions/${add.json.added[0].id}`);
+    assert.equal(del.json.added.length, 0);
+    assert.equal((await t.api('x2', 'POST', '/api/login', { apiKey: 'XXXXXXXXXXXXXXXX' })).status, 403);
+
+    // manual drop: wordsearch is not live at 00:30 on day 0 (slot 12:00); dropping it makes it live now
+    assert.equal((await t.api('alice', 'GET', '/api/games/wordsearch')).status, 409);
+    assert.equal((await t.api('bob', 'POST', '/api/admin/drop', { game: 'wordsearch' })).status, 403);
+    const drop = await t.api('alice', 'POST', '/api/admin/drop', { game: 'wordsearch' });
+    assert.equal(drop.status, 200);
+    assert.equal((await t.api('alice', 'GET', '/api/games/wordsearch')).status, 200);
+    const games = await t.api('alice', 'GET', '/api/games');
+    assert.equal(games.json.nextDropAt, t.clock.t + 6 * 3600 * 1000);
+    // drop everything
+    assert.equal((await t.api('alice', 'POST', '/api/admin/drop', { game: 'all' })).status, 200);
+    assert.equal((await t.api('alice', 'GET', '/api/games/riddle')).status, 409); // live, but no riddle queued
+    assert.equal((await t.api('alice', 'GET', '/api/games/unscramble')).status, 200);
+    // play something, then reset wipes results
+    t.tick(1000);
+    await t.api('alice', 'POST', '/api/games/wordle/submit', { input: 'about' });
+    assert.equal((await t.api('alice', 'POST', '/api/admin/reset', { confirm: 'nope' })).status, 400);
+    assert.equal((await t.api('alice', 'POST', '/api/admin/reset', { confirm: 'RESET' })).status, 200);
+    const lb = await t.api('alice', 'GET', '/api/leaderboards/monthly');
+    assert.equal(lb.json.rows.length, 0);
+    const sch = await t.api('alice', 'GET', '/api/admin/schedule');
+    assert.equal(sch.json.games.find((g) => g.id === 'wordle').day, 0); // plan restarts from the start date
+    assert.equal(sch.json.games.find((g) => g.id === 'wordsearch').state, 'not_started');
+  } finally { t.close(); }
 });

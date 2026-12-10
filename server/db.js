@@ -62,6 +62,13 @@ function open(file) {
       day INTEGER PRIMARY KEY,
       riddle_id INTEGER NOT NULL UNIQUE REFERENCES riddles(id)
     );
+    -- Factions admins added in the web UI (on top of ALLOWED_FACTIONS in .env).
+    CREATE TABLE IF NOT EXISTS allowed_factions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      entry TEXT NOT NULL UNIQUE COLLATE NOCASE,   -- faction ID (digits) or exact faction name
+      added_by INTEGER,
+      added_at INTEGER NOT NULL
+    );
     -- Every submission, right or wrong, for anti-cheat review.
     CREATE TABLE IF NOT EXISTS attempts (
       id INTEGER PRIMARY KEY AUTOINCREMENT,

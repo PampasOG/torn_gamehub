@@ -28,8 +28,6 @@ const config = {
   scheduleSeed: process.env.SCHEDULE_SEED || process.env.IP_SALT || 'change-me',
   // First day of puzzle 0 (UTC date, should be a Monday). Day 0 releases at the slot times below.
   startDate: process.env.START_DATE || '2026-12-14',
-  // Release hour (TCT == UTC) for each game slot. Game 1..4.
-  slotHours: list(process.env.SLOT_HOURS || '0,6,12,18').map((s) => parseInt(s, 10)),
   sessionDays: parseInt(process.env.SESSION_DAYS || '7', 10),
   tornApiBase: process.env.TORN_API_BASE || 'https://api.torn.com',
   // 'counted' = the +5 bonus only pays on a play that scored points that week. 'always' = every bonus pays.

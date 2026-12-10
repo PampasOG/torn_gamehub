@@ -5,7 +5,7 @@ const { load } = require('./content');
 const { createApp } = require('./app');
 
 if (!config.allowedFactions.length) {
-  console.warn('WARNING: ALLOWED_FACTIONS is empty, so nobody can log in. Set it in .env.');
+  console.warn('NOTE: ALLOWED_FACTIONS is empty. Only ADMIN_IDS can log in until factions are added on the Admin > Factions page.');
 }
 if (config.ipSalt === 'change-me') console.warn('WARNING: set IP_SALT in .env to a random string.');
 

@@ -59,9 +59,11 @@ function svg(tag, attrs, ...kids) {
   return el;
 }
 function logo() {
-  return svg('svg', { viewBox: '0 0 46 30', 'aria-hidden': 'true' },
-    svg('path', { d: 'M2 15 L22 2 L22 10 L40 10 L40 20 L22 20 L22 28 Z', fill: '#e02a22' }),
-    svg('path', { d: 'M27 12 L37 18 M37 12 L27 18', stroke: '#fff', 'stroke-width': '3', 'stroke-linecap': 'round' }));
+  // Red arrow plus the two white wedges that complete the X in The Next Level logo.
+  return svg('svg', { viewBox: '30 130 610 590', 'aria-hidden': 'true' },
+    svg('path', { d: 'M150 150 L305 150 L448 400 L270 690 L105 700 L270 465 L50 470 L50 345 L265 345 Z', fill: '#e8231c' }),
+    svg('path', { d: 'M455 155 L620 155 L480 390 L400 255 Z', fill: '#f4efec' }),
+    svg('path', { d: 'M470 430 L615 665 L440 675 L385 570 Z', fill: '#f4efec' }));
 }
 function anvil() {
   return svg('svg', { class: 'anvil', viewBox: '0 0 120 70', 'aria-hidden': 'true' },
@@ -73,7 +75,7 @@ function header() {
   const hash = location.hash || '#/';
   const link = (href, label) => h('a', { href, class: hash === href || (href !== '#/' && hash.startsWith(href)) ? 'on' : '' }, label);
   topEl.replaceChildren(...[
-    h('a', { class: 'brand', href: '#/' }, logo(), h('span', {}, h('span', { class: 't1' }, 'The Next Level'), h('span', { class: 't2' }, 'Forge Games'))),
+    h('a', { class: 'brand', href: '#/' }, logo(), h('span', {}, h('span', { class: 't1' }, 'The Next Level'), h('span', { class: 't2' }, 'Games'))),
     me ? h('nav', {}, link('#/', 'Games'), link('#/leaders', 'Leaderboards'), me.isAdmin ? link('#/admin', 'Admin') : null) : h('nav'),
     me ? h('span', { class: 'who' }, `${me.name} [${me.id}]`) : null,
     me ? h('button', { class: 'ghost', onclick: async () => { forgetKey(); await api('/api/logout', {}); me = null; route(); } }, 'Log out') : null,
@@ -118,7 +120,7 @@ function renderLogin(opts) {
   }, input, h('label', { class: 'check', for: 'rem' }, remember, ' Remember me on this device (key stays in this browser only)'),
   h('div', { class: 'row' }, h('button', { type: 'submit' }, 'Log in')), err);
   app.replaceChildren(h('div', { class: 'panel hero' }, anvil(),
-    h('h1', {}, 'Forge ', h('span', { class: 'r' }, 'Games')),
+    h('h1', {}, 'Next Level ', h('span', { class: 'r' }, 'Games')),
     h('p', {}, 'Daily Torn puzzles with a faction leaderboard. Log in with a Torn API key so we know who you are.'),
     form,
     h('p', { class: 'muted small' }, 'Create a key at torn.com → Preferences → API Keys. A Public Only key is enough. You can delete the key in Torn whenever you like.')),
@@ -469,9 +471,75 @@ async function renderLeaders() {
 
 // ---------- admin ----------
 function adminTabs(active) {
-  return h('div', { class: 'tabs' },
-    h('button', { class: active === 'flags' ? 'on' : '', onclick: () => { location.hash = '#/admin'; } }, 'Anti-cheat'),
-    h('button', { class: active === 'riddles' ? 'on' : '', onclick: () => { location.hash = '#/admin/riddles'; } }, 'Riddles'));
+  const tab = (id, label, hash) => h('button', { class: active === id ? 'on' : '', onclick: () => { location.hash = hash; } }, label);
+  return h('div', { class: 'tabs' }, tab('flags', 'Anti-cheat', '#/admin'), tab('schedule', 'Schedule', '#/admin/schedule'),
+    tab('riddles', 'Riddles', '#/admin/riddles'), tab('factions', 'Factions', '#/admin/factions'));
+}
+
+async function renderScheduleAdmin() {
+  let d = await api('/api/admin/schedule');
+  const msg = h('div', { class: 'msg' });
+  const body = h('div');
+  const fmt = (ms) => `${new Date(ms).toISOString().replace('T', ' ').slice(5, 16)} TCT`;
+  async function act(path, payload, ask) {
+    if (ask && !confirm(ask)) return;
+    try { d = await api(path, payload); msg.className = 'msg ok'; msg.textContent = 'Done.'; } catch (ex) { msg.className = 'msg err'; msg.textContent = ex.message; }
+    draw();
+  }
+  function draw() {
+    const rows = d.games.map((g) => h('tr', {},
+      h('td', {}, g.name),
+      h('td', {}, g.state === 'live' ? `Puzzle ${g.day + 1}, dropped ${fmt(g.releasedAt)}` : 'Not dropped yet'),
+      h('td', {}, g.nextReleaseAt ? fmt(g.nextReleaseAt) : ''),
+      h('td', {}, h('button', { class: 'small', onclick: () => act('/api/admin/drop', { game: g.id }, `Drop the next ${g.name} puzzle right now? It replaces the one that is live, and the 6 hour clock restarts from this moment.`) }, 'Drop now'))));
+    body.replaceChildren(
+      h('div', { class: 'panel' }, h('h3', {}, 'Games'),
+        h('p', { class: 'muted small' }, 'Dropping a game releases its next puzzle immediately. The other games then follow 6, 12 and 18 hours later, so the 6 hour timer starts from the drop.'),
+        h('div', { class: 'scroll' }, h('table', {}, h('thead', {}, h('tr', {}, ['Game', 'Live puzzle', 'Its next drop', ''].map((x) => h('th', {}, x)))), h('tbody', {}, rows))),
+        h('div', { class: 'row' }, h('button', { onclick: () => act('/api/admin/drop', { game: 'all' }, 'Drop ALL four games right now? Use this for testing. Players will see every game at once.') }, 'Drop all now (testing)'))),
+      h('div', { class: 'panel' }, h('h3', {}, 'Upcoming drops'), h('p', { class: 'muted small' }, 'Admin only: knowing this spoils the surprise.'),
+        h('table', {}, h('tbody', {}, d.upcoming.map((u) => h('tr', {}, h('td', {}, fmt(u.at)), h('td', {}, u.game), h('td', { class: 'muted' }, `puzzle ${u.day + 1}`)))))),
+      h('div', { class: 'panel' }, h('h3', {}, 'Clear test data'),
+        h('p', { class: 'muted small' }, 'Deletes all scores, plays and attempt logs, and restarts the release plan from the start date. Players, riddles and allowed factions are kept. Do this before launch if you tested live.'),
+        h('div', { class: 'row' }, h('button', { class: 'ghost', onclick: () => { const c = prompt('This deletes all results. Type RESET to continue.'); if (c) act('/api/admin/reset', { confirm: c }); } }, 'Reset results'))));
+  }
+  app.replaceChildren(h('h1', {}, 'Admin'), adminTabs('schedule'), msg, body);
+  draw();
+}
+
+async function renderFactionsAdmin() {
+  let d = await api('/api/admin/factions');
+  const msg = h('div', { class: 'msg' });
+  const body = h('div');
+  const input = h('input', { type: 'text', placeholder: 'Faction ID (numbers) or exact faction name', maxlength: '60' });
+  async function call(path, method, payload) {
+    const res = await fetch(path, { method, headers: { 'content-type': 'application/json' }, body: payload ? JSON.stringify(payload) : undefined, credentials: 'same-origin' });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(j.error || 'Request failed');
+    return j;
+  }
+  async function add() {
+    try { d = await api('/api/admin/factions', { entry: input.value }); input.value = ''; msg.className = 'msg ok'; msg.textContent = 'Added.'; } catch (ex) { msg.className = 'msg err'; msg.textContent = ex.message; }
+    draw();
+  }
+  async function remove(id) {
+    try { d = await call(`/api/admin/factions/${id}`, 'DELETE'); msg.textContent = ''; } catch (ex) { msg.className = 'msg err'; msg.textContent = ex.message; }
+    draw();
+  }
+  function draw() {
+    body.replaceChildren(
+      h('div', { class: 'panel' }, h('h3', {}, 'Allowed factions'),
+        h('p', { class: 'muted small' }, 'Players can log in if their faction matches one of these. Admins can always log in.'),
+        h('div', { class: 'scroll' }, h('table', {}, h('tbody', {},
+          ...d.fromEnv.map((e) => h('tr', {}, h('td', {}, e), h('td', { class: 'muted' }, 'set in .env on the server'), h('td'))),
+          ...d.added.map((a) => h('tr', {}, h('td', {}, a.entry), h('td', { class: 'muted' }, 'added here'),
+            h('td', {}, h('button', { class: 'ghost small', onclick: () => { if (confirm(`Remove ${a.entry}?`)) remove(a.id); } }, 'Remove'))))))),
+        h('form', { onsubmit: (e) => { e.preventDefault(); add(); } }, input, h('div', { class: 'row' }, h('button', { type: 'submit' }, 'Add faction')))),
+      h('div', { class: 'panel' }, h('h3', {}, 'Players who have logged in'),
+        d.players.length ? h('table', {}, h('tbody', {}, d.players.map((p) => h('tr', {}, h('td', {}, p.name || '(no faction)'), h('td', { class: 'muted' }, p.id == null ? '' : p.id), h('td', { class: 'n' }, p.n))))) : h('p', { class: 'muted small' }, 'Nobody yet.')));
+  }
+  app.replaceChildren(h('h1', {}, 'Admin'), adminTabs('factions'), msg, body);
+  draw();
 }
 
 async function renderRiddlesAdmin() {
@@ -529,9 +597,6 @@ async function renderRiddlesAdmin() {
 
 async function renderAdmin() {
   const d = await api('/api/admin/flags');
-  const sd = await api('/api/admin/schedule');
-  const sched = h('div', { class: 'scroll' }, h('table', {}, h('thead', {}, h('tr', {}, ['Day', 'Drops (TCT)'].map((x) => h('th', {}, x)))),
-    h('tbody', {}, sd.days.map((r) => h('tr', {}, h('td', {}, new Date(r.drops[0].at).toISOString().slice(0, 10)), h('td', {}, r.drops.map((x) => `${tct(x.at).slice(0, 5)} ${x.game}`).join('   ·   ')))))));
   const log = h('div');
   async function showLog(id, name) {
     const r = await api(`/api/admin/user/${id}`);
@@ -551,7 +616,6 @@ async function renderAdmin() {
     sec('Several players on one network', 'Same hashed IP used by more than one account.', ['Players', 'Accounts'], d.sharedIp.map((r) => h('tr', {}, h('td', {}, r.players), h('td', {}, r.n)))),
     sec('Heavy guessing', '25+ misses on one puzzle (looks like brute forcing).', ['Player', 'Game', 'Day', 'Submissions', 'Misses'], d.heavy.map((r) => h('tr', {}, h('td', {}, link(r)), h('td', {}, r.game), h('td', {}, r.day), h('td', {}, r.submissions), h('td', {}, r.misses)))),
     sec('Wordle in one guess, repeatedly', 'Solved on the first guess two or more times.', ['Player', 'Times'], d.oneShot.map((r) => h('tr', {}, h('td', {}, link(r)), h('td', {}, r.n)))),
-    h('div', { class: 'panel' }, h('h3', {}, 'Release schedule (admin only)'), h('p', { class: 'muted small' }, 'Games are shuffled across the four 6-hour slots each day. Do not share this: it spoils the surprise.'), sched),
     log);
 }
 
@@ -561,6 +625,8 @@ const routes = {
   '#/leaders': renderLeaders,
   '#/admin': renderAdmin,
   '#/admin/riddles': renderRiddlesAdmin,
+  '#/admin/schedule': renderScheduleAdmin,
+  '#/admin/factions': renderFactionsAdmin,
   '#/play/wordsearch': renderWordsearch,
   '#/play/riddle': renderRiddle,
   '#/play/wordle': renderWordle,

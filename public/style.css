@@ -36,7 +36,7 @@ body::before { left: 6px; } body::after { right: 6px; }
 header, main, footer { position: relative; z-index: 1; }
 header { display: flex; align-items: center; gap: 18px; padding: 10px 22px; background: linear-gradient(180deg, #1a0e0d, #0e0909); border-bottom: 2px solid var(--red); box-shadow: 0 6px 24px rgba(224, 42, 34, .25); flex-wrap: wrap; }
 header .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--white); }
-header .brand svg { width: 46px; height: 30px; }
+header .brand svg { width: 40px; height: 38px; }
 header .brand .t1 { display: block; font-family: var(--display); font-size: 12px; letter-spacing: .28em; text-transform: uppercase; color: var(--white); line-height: 1; }
 header .brand .t2 { display: block; font-family: var(--display); font-size: 25px; letter-spacing: .06em; text-transform: uppercase; color: var(--red); line-height: 1.05; text-shadow: 0 0 14px rgba(224, 42, 34, .55); }
 header nav { display: flex; gap: 4px; flex: 1; flex-wrap: wrap; }
