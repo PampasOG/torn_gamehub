@@ -32,6 +32,16 @@ function createWordleWords({ db, now = Date.now }) {
     db.prepare('DELETE FROM wordle_words WHERE id = ?').run(id);
   }
 
+  // Sends the next unused word to the back of the queue.
+  function rotate() {
+    const rows = db.prepare('SELECT * FROM wordle_words WHERE id NOT IN (SELECT word_id FROM wordle_schedule WHERE word_id IS NOT NULL) ORDER BY id').all();
+    if (rows.length < 2) return;
+    db.transaction(() => {
+      db.prepare('DELETE FROM wordle_words WHERE id = ?').run(rows[0].id);
+      db.prepare('INSERT INTO wordle_words (word, added_by, added_at) VALUES (?, ?, ?)').run(rows[0].word, rows[0].added_by, rows[0].added_at);
+    })();
+  }
+
   function list() {
     const rows = db.prepare('SELECT * FROM wordle_words ORDER BY id').all();
     const sched = new Map(db.prepare('SELECT word_id, day FROM wordle_schedule WHERE word_id IS NOT NULL').all().map((r) => [r.word_id, r.day]));
@@ -48,7 +58,7 @@ function createWordleWords({ db, now = Date.now }) {
     return { words, upcoming: words.filter((w) => w.projected).length };
   }
 
-  return { add, bulk, remove, list };
+  return { add, bulk, remove, rotate, list };
 }
 
 // The admin-added answer for a puzzle day, or null to use the built-in list. Assigned once, on first view.

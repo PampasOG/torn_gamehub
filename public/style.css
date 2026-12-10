@@ -154,3 +154,4 @@ select:focus { outline: 2px solid var(--red); }
 .idea p { margin: 8px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .idea .reply { color: var(--ember); border-left: 3px solid var(--red); padding-left: 10px; }
 .idea + .idea { border-top: 1px solid var(--line); padding-top: 10px; }
+.ws + .row { justify-content: center; margin-bottom: 8px; }

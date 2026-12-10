@@ -211,6 +211,7 @@ function createApp({ db, content, fetchImpl = fetch, now = Date.now }) {
     const r = words.bulk(req.body && req.body.text, req.user.id);
     res.json({ ...r, ...words.list() });
   });
+  app.post('/api/admin/words/rotate', admin, (_req, res) => { words.rotate(); res.json(words.list()); });
   app.delete('/api/admin/words/:id', admin, (req, res) => { words.remove(idOf(req)); res.json(words.list()); });
   app.get('/api/admin/riddles', admin, (_req, res) => res.json(riddles.list()));
   app.post('/api/admin/riddles', admin, (req, res) => { riddles.add(req.body, req.user.id); res.json(riddles.list()); });
@@ -218,6 +219,7 @@ function createApp({ db, content, fetchImpl = fetch, now = Date.now }) {
     const r = riddles.bulk(req.body && req.body.text, req.user.id);
     res.json({ ...r, ...riddles.list() });
   });
+  app.post('/api/admin/riddles/rotate', admin, (_req, res) => { riddles.rotate(); res.json(riddles.list()); });
   app.put('/api/admin/riddles/:id', admin, (req, res) => { riddles.update(idOf(req), req.body); res.json(riddles.list()); });
   app.delete('/api/admin/riddles/:id', admin, (req, res) => { riddles.remove(idOf(req)); res.json(riddles.list()); });
   app.post('/api/admin/riddles/:id/move', admin, (req, res) => {

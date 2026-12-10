@@ -521,3 +521,17 @@ test('admin can clear one player and the players behind them move up', async () 
     assert.equal(list.json.players.find((p) => p.name === 'Bob').finished, 0);
   } finally { t.close(); }
 });
+
+test('rotate sends the next queued riddle and Wordle word to the back', async () => {
+  const t = await start(P, MON);
+  try {
+    await login(t, 'alice');
+    await t.api('alice', 'POST', '/api/admin/riddles/bulk', { text: 'Q one here? ||| a1\nQ two here? ||| a2\nQ three here? ||| a3' });
+    let r = await t.api('alice', 'POST', '/api/admin/riddles/rotate', {});
+    assert.deepEqual(r.json.riddles.map((x) => x.answers[0]), ['a2', 'a3', 'a1']);
+    await t.api('alice', 'POST', '/api/admin/words', { text: 'aaaaa bbbbb ccccc' });
+    r = await t.api('alice', 'POST', '/api/admin/words/rotate', {});
+    assert.deepEqual(r.json.words.map((x) => x.word), ['bbbbb', 'ccccc', 'aaaaa']);
+    assert.equal((await t.api('nobody', 'POST', '/api/admin/words/rotate', {})).status, 403);
+  } finally { t.close(); }
+});

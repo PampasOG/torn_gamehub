@@ -268,7 +268,8 @@ async function renderUnscramble() {
       h('button', { onclick: submit }, 'Submit'),
       h('button', { class: 'ghost', onclick: () => { sel.pop(); draw(); } }, 'Back'),
       h('button', { class: 'ghost', onclick: () => { sel = []; draw(); } }, 'Clear'),
-      h('button', { class: 'ghost', onclick: () => { shuffleTiles(); draw(); } }, 'Shuffle'));
+      h('button', { class: 'ghost', onclick: () => { shuffleTiles(); draw(); } }, 'Shuffle'),
+      h('button', { class: 'ghost', onclick: () => { rotateTiles(); draw(); } }, 'Rotate'));
     controls.style.justifyContent = 'center';
     const parts = [dots, solved];
     if (!v.finished) {
@@ -286,6 +287,10 @@ async function renderUnscramble() {
       const tt = h('b'); f.append(tt); countdown(tt, v.nextDropAt, () => renderUnscramble());
       box.append(f);
     }
+  }
+  function rotateTiles() { // shift every tile one place round (the first goes to the back)
+    const t = tilesFor(); sel = [];
+    if (t.length > 1) t.push(t.shift());
   }
   function shuffleTiles() {
     const t = tilesFor(); sel = [];
@@ -311,7 +316,7 @@ async function renderWordsearch() {
   const gridEl = h('div', { class: 'ws' });
   const list = h('div', { class: 'wl' });
   const foot = h('div', { class: 'msg muted small' });
-  let start = null, end = null, dragging = false, moved = false, busy = false;
+  let start = null, end = null, dragging = false, moved = false, busy = false, rot = 0; // rot = quarter turns clockwise
 
   const lineCells = (a, b) => {
     if (!a || !b) return [];
@@ -329,11 +334,17 @@ async function renderWordsearch() {
     const fs = foundSet();
     const sel = new Set(lineCells(start, end).map((p) => `${p.r},${p.c}`));
     gridEl.style.gridTemplateColumns = `repeat(${v.size}, 1fr)`;
-    gridEl.replaceChildren(...v.grid.flatMap((row, r) => [...row].map((ch, c) => {
+    const n = v.size;
+    // Cells are laid out in display order, but each one keeps its original grid coordinates.
+    const orig = (dr, dc) => [[dr, dc], [n - 1 - dc, dr], [n - 1 - dr, n - 1 - dc], [dc, n - 1 - dr]][rot];
+    const cells = [];
+    for (let dr = 0; dr < n; dr++) for (let dc = 0; dc < n; dc++) {
+      const [r, c] = orig(dr, dc);
       const k = `${r},${c}`;
       const cls = fs.has(k) ? 'found' : sel.has(k) ? (end ? 'sel' : 'pre') : '';
-      return h('div', { class: `cell ${cls}`, 'data-r': r, 'data-c': c }, ch);
-    })));
+      cells.push(h('div', { class: `cell ${cls}`, 'data-r': r, 'data-c': c }, v.grid[r][c]));
+    }
+    gridEl.replaceChildren(...cells);
     const got = new Set(v.found.map((f) => f.word));
     list.replaceChildren(...v.words.map((w) => h('span', { class: got.has(w) ? 'got' : '' }, w)));
     foot.replaceChildren();
@@ -381,7 +392,7 @@ async function renderWordsearch() {
   if (v.weekAlreadyScored) { msg.className = 'msg muted'; msg.textContent = 'You already scored in this game this week. Playing still counts on the monthly board.'; }
   app.replaceChildren(h('div', { class: 'panel' }, h('h2', {}, 'Torn Word Search'),
     h('p', { class: 'muted small' }, `Theme: ${v.theme}. Drag across a word, or tap its first and last letter. Words can run in any of 8 directions.`),
-    gridEl, list, msg, foot));
+    gridEl, h('div', { class: 'row', style: null }, h('button', { class: 'ghost small', onclick: () => { rot = (rot + 1) % 4; start = end = null; draw(); } }, 'Rotate grid')), list, msg, foot));
   draw();
 }
 
@@ -638,6 +649,10 @@ async function renderWordsAdmin() {
     } catch (ex) { msg.className = 'msg err'; msg.textContent = ex.message; }
     draw();
   }
+  async function rotateQueue() {
+    try { data = await api('/api/admin/words/rotate', {}); msg.className = 'msg ok'; msg.textContent = 'Rotated.'; } catch (ex) { msg.className = 'msg err'; msg.textContent = ex.message; }
+    draw();
+  }
   async function remove(id) {
     try { data = await call(`/api/admin/words/${id}`, 'DELETE'); msg.textContent = ''; } catch (ex) { msg.className = 'msg err'; msg.textContent = ex.message; }
     draw();
@@ -650,7 +665,8 @@ async function renderWordsAdmin() {
     body.replaceChildren(
       h('div', { class: 'panel' }, h('h3', {}, 'Add Wordle answers'),
         h('p', { class: 'muted small' }, 'These are used first, one per day, then the built-in Torn list. Players can guess any real word to find letters, and your added words count as valid guesses too.'),
-        box, h('div', { class: 'row' }, h('button', { onclick: add }, 'Add words'))),
+        box, h('div', { class: 'row' }, h('button', { onclick: add }, 'Add words'), h('button', { class: 'ghost', onclick: rotateQueue }, 'Rotate queue'))),
+      h('p', { class: 'muted small' }, 'Rotate queue sends the next answer to the back of the line, so the one after it comes up next. Answers already used are not touched.'),
       h('div', { class: 'panel scroll' }, h('h3', {}, `Queued answers (${data.upcoming} still to come)`),
         data.words.length ? h('table', {}, h('thead', {}, h('tr', {}, ['Word', 'Release', 'Status', ''].map((x) => h('th', {}, x)))), h('tbody', {}, rows)) : h('p', { class: 'muted' }, 'None added. The built-in Torn list is used.')));
   }
@@ -761,6 +777,7 @@ async function renderRiddlesAdmin() {
         !r.projected ? null : h('button', { class: 'ghost small', onclick: () => { if (confirm('Delete this riddle?')) act(() => call(`/api/admin/riddles/${r.id}`, 'DELETE')); } }, 'Delete')))));
     body.replaceChildren(
       data.upcoming < 7 ? h('p', { class: 'err' }, `Only ${data.upcoming} riddle${data.upcoming === 1 ? '' : 's'} queued ahead. Add more so no day is left empty.`) : h('p', { class: 'muted small' }, `${data.upcoming} riddles queued ahead. Last one releases ${data.lastRelease ? fmt(data.lastRelease) : 'n/a'}.`),
+      h('div', { class: 'row' }, h('button', { class: 'ghost', onclick: () => act(() => api('/api/admin/riddles/rotate', {})) }, 'Rotate queue'), h('span', { class: 'muted small' }, 'Sends the next riddle to the back of the line.')),
       h('div', { class: 'panel scroll' }, data.riddles.length ? h('table', {}, h('thead', {}, h('tr', {}, ['Release', 'Status', 'Riddle', 'Answers', ''].map((x) => h('th', {}, x)))), h('tbody', {}, rows)) : h('p', { class: 'muted' }, 'No riddles yet.')),
       h('div', { class: 'panel' }, h('h3', {}, editing ? 'Edit riddle' : 'Add a riddle'),
         h('label', {}, 'Riddle'), q, h('label', {}, 'Answers'), ans, h('label', {}, 'Hint'), hint,

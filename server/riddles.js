@@ -86,6 +86,19 @@ function createRiddles({ db, now = Date.now }) {
     })();
   }
 
+  // Sends the next unreleased riddle to the back of the queue, so the one after it comes up next.
+  function rotate() {
+    const rows = db.prepare(`SELECT id FROM riddles WHERE id NOT IN (SELECT riddle_id FROM riddle_schedule)
+      ORDER BY position, id`).all();
+    if (rows.length < 2) return;
+    const max = db.prepare('SELECT COALESCE(MAX(position), 0) AS m FROM riddles').get().m;
+    const upd = db.prepare('UPDATE riddles SET position=? WHERE id=?');
+    db.transaction(() => {
+      upd.run(max + 1, rows[0].id);
+      db.prepare('SELECT id FROM riddles ORDER BY position, id').all().forEach((x, k) => upd.run(k + 1, x.id));
+    })();
+  }
+
   function list() {
     const rows = db.prepare('SELECT * FROM riddles ORDER BY position, id').all();
     const sched = new Map(db.prepare('SELECT riddle_id, day FROM riddle_schedule').all().map((r) => [r.riddle_id, r.day]));
@@ -111,7 +124,7 @@ function createRiddles({ db, now = Date.now }) {
     return { riddles: out, upcoming, lastRelease: out.length ? Math.max(...out.map((r) => r.releaseAt)) : null };
   }
 
-  return { add, bulk, update, remove, move, list };
+  return { add, bulk, update, remove, move, rotate, list };
 }
 
 module.exports = { createRiddles, parseAnswers };
