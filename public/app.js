@@ -994,7 +994,7 @@ async function renderCache() {
     if (tab === 'lead') { content = h('div'); body.replaceChildren(tabs, msg, content); drawLeaders().then(() => body.prepend(tabs, msg)).catch((ex) => { msg.className = 'msg err'; msg.textContent = ex.message; }); return; }
     body.replaceChildren(tabs, msg, content);
   }
-  app.replaceChildren(h('a', { href: '#/novelty' }, '← Novelty'), h('h1', {}, 'Cache Opener'),
+  app.replaceChildren(h('a', { href: '#/novelty' }, '← Degen Center'), h('h1', {}, 'Cache Opener'),
     h('p', { class: 'muted' }, 'Ranked War caches, just for fun. No points. Most-voted display each week is crowned Degen of the Week.'),
     body, me.isAdmin ? h('p', {}, h('button', { class: 'ghost small', onclick: async () => {
       if (prompt('Type CLEAR to delete every cache pull, vote and mini-game stat') !== 'CLEAR') return;
