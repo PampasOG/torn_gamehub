@@ -19,7 +19,7 @@ PS|Raven MP25|29|52
 PS|Ruger 57|32|56
 PS|S&W Revolver|42|54
 PS|Springfield 1911|33|57
-PS|Taurus|30|57
+PS|Taurus PT92|30|57
 PS|USP|44|58
 SM|9mm Uzi|65|43
 SM|AK74U|46|41
@@ -70,7 +70,7 @@ CL|Golf Club|29|59
 CL|Hammer|17|55
 CL|Knuckle Dusters|11|62
 CL|Lead Pipe|26|33
-CL|Metal Nunchakus|61|60
+CL|Metal Nunchaku|61|60
 CL|Wooden Nunchaku|22|59
 CL|Wushu Double Axes|53|51
 SL|Bone Saw|54|52
