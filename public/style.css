@@ -170,3 +170,45 @@ select:focus { outline: 2px solid var(--red); }
 .q-yellow { border-color: #d9c21b; } .q-yellow .wpic { background: radial-gradient(circle at 50% 55%, rgba(217, 194, 27, .55), rgba(217, 194, 27, .08) 70%); }
 .q-orange { border-color: #ff8a3d; } .q-orange .wpic { background: radial-gradient(circle at 50% 55%, rgba(255, 138, 61, .65), rgba(255, 138, 61, .1) 70%); }
 .q-red { border-color: #e02a22; box-shadow: 0 0 14px rgba(224, 42, 34, .5); } .q-red .wpic { background: radial-gradient(circle at 50% 55%, rgba(224, 42, 34, .75), rgba(224, 42, 34, .12) 70%); }
+
+/* Camos and wear */
+.wpic { position: relative; }
+.wpic img, .wfallback { position: relative; z-index: 1; }
+.wpic.skin::after { content: ""; position: absolute; inset: 0; z-index: 2; mix-blend-mode: hard-light; opacity: .75; pointer-events: none; }
+.wpic.skin::before { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: calc(var(--wear, 0) * .9);
+  background: repeating-linear-gradient(112deg, transparent 0 11px, rgba(0, 0, 0, .55) 11px 12px, transparent 12px 23px), radial-gradient(circle at 30% 40%, rgba(0, 0, 0, .5), transparent 45%), radial-gradient(circle at 75% 70%, rgba(0, 0, 0, .45), transparent 40%); }
+.skin-urban::after { background: radial-gradient(circle at 20% 30%, #555 0 22%, transparent 23%), radial-gradient(circle at 70% 25%, #8d8d8d 0 20%, transparent 21%), radial-gradient(circle at 45% 75%, #2d2d2d 0 25%, transparent 26%), radial-gradient(circle at 85% 80%, #6b6b6b 0 18%, transparent 19%), #7a7a7a; }
+.skin-woodland::after { background: radial-gradient(circle at 25% 30%, #3b5a22 0 24%, transparent 25%), radial-gradient(circle at 72% 28%, #5b4326 0 20%, transparent 21%), radial-gradient(circle at 40% 78%, #1f3314 0 26%, transparent 27%), radial-gradient(circle at 88% 78%, #6d8a3a 0 18%, transparent 19%), #4a6b2c; }
+.skin-desert::after { background: radial-gradient(circle at 22% 32%, #b99a62 0 24%, transparent 25%), radial-gradient(circle at 70% 25%, #8b6b3d 0 20%, transparent 21%), radial-gradient(circle at 45% 78%, #d8c08a 0 26%, transparent 27%), #a98a58; }
+.skin-arctic::after { background: radial-gradient(circle at 25% 30%, #fff 0 24%, transparent 25%), radial-gradient(circle at 70% 70%, #9ec7e8 0 26%, transparent 27%), radial-gradient(circle at 80% 22%, #cfe5f5 0 18%, transparent 19%), #bcd8ee; }
+.skin-tiger::after { background: repeating-linear-gradient(115deg, #b31510 0 14px, #1a0505 14px 22px, #e02a22 22px 32px); }
+.skin-forge::after { background: radial-gradient(circle at 50% 110%, #ffd45a 0 12%, transparent 40%), linear-gradient(180deg, #1a0a05, #ff5a1e 90%); }
+.skin-toxic::after { background: radial-gradient(circle at 30% 35%, #7dff3a 0 22%, transparent 23%), radial-gradient(circle at 75% 65%, #b6ff00 0 20%, transparent 21%), radial-gradient(circle at 60% 20%, #35ff9a 0 12%, transparent 13%), #123d12; }
+.skin-hex::after { background: repeating-conic-gradient(from 30deg at 50% 50%, #0b1f4d 0 60deg, #1e5be0 60deg 120deg) 0 0 / 28px 48px, #0b1f4d; }
+.skin-tornado::after { background: repeating-linear-gradient(45deg, #e8231c 0 12px, #f4efec 12px 24px); }
+.skin-bloodmoon::after { background: radial-gradient(circle at 70% 35%, #ff4a3a 0 16%, #7a0b0b 17% 38%, transparent 39%), #1a0405; }
+.skin-gold::after { background: linear-gradient(115deg, #7a5a10, #ffd75a 30%, #a67c15 50%, #ffe28a 70%, #7a5a10); }
+.skin-fox::after { background: radial-gradient(circle at 30% 35%, #ff7a1a 0 26%, transparent 27%), radial-gradient(circle at 72% 30%, #fff 0 14%, transparent 15%), radial-gradient(circle at 55% 78%, #ff7a1a 0 24%, transparent 25%), radial-gradient(circle at 88% 82%, #2a1305 0 14%, transparent 15%), #d65a0e; }
+.skinline { font-size: 13px; color: var(--ember); }
+.wearbar { position: relative; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #2e9e4f 0 7%, #7ab04a 7% 15%, #d9a21b 15% 38%, #d9731b 38% 45%, #b3261e 45%); }
+.wearbar i { position: absolute; top: -3px; width: 3px; height: 12px; background: #fff; box-shadow: 0 0 3px #000; }
+/* Case opening reel */
+.reel { position: relative; overflow: hidden; background: #0b0808; border: 1px solid var(--steel); border-radius: 4px; padding: 10px 0; }
+.reel-track { display: flex; width: max-content; will-change: transform; }
+.reel-item { flex: 0 0 132px; width: 132px; box-sizing: border-box; padding: 4px; border: 0; border-bottom: 3px solid var(--steel); background: transparent; }
+.reel-item .wpic { height: 70px; margin: 0 3px; }
+.reel-name { font-size: 12px; text-align: center; padding-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reel-item.q-yellow { border-bottom-color: #d9c21b; } .reel-item.q-orange { border-bottom-color: #ff8a3d; } .reel-item.q-red { border-bottom-color: #e02a22; }
+.reel-mark { position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; margin-left: -1px; background: #fff; box-shadow: 0 0 10px 2px rgba(255, 255, 255, .7); z-index: 5; }
+.panel.center .wcard { animation: pop .5s ease-out; }
+@keyframes pop { from { transform: scale(.85); filter: brightness(2.2); } to { transform: none; filter: none; } }
+
+/* Quick games */
+.quick-result { min-height: 110px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+.quick-btns { justify-content: center; margin: 10px 0; }
+.quick-line { font-family: var(--display); font-size: 22px; letter-spacing: .06em; text-transform: uppercase; }
+.quick-line.win { color: #5fd47c; } .quick-line.lose { color: var(--red2); } .quick-line.draw { color: var(--muted); }
+.coin { width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-size: 30px; background: radial-gradient(circle at 35% 30%, #ffe28a, #a67c15); color: #3a2a05; border: 3px solid #7a5a10; }
+.coin.tails { background: radial-gradient(circle at 35% 30%, #d6d6d6, #7d7d7d); color: #222; border-color: #555; }
+.coin.spin { animation: coinspin .7s linear infinite; }
+@keyframes coinspin { from { transform: rotateY(0); } to { transform: rotateY(720deg); } }

@@ -94,7 +94,7 @@ Each game is one file in `server/games/` with `initialState`, `view` and `submit
 - Torn asks apps to say how they use API keys: the login page states the key is only used to read name and faction and is never stored.
 - Run the tests with `npm test`.
 
-## Novelty: Cache Opener
+## Degen Center (novelty games)
 
 Always-open fun game under **Novelty**. It never affects points or leaderboards.
 
@@ -103,3 +103,5 @@ Always-open fun game under **Novelty**. It never affects points or leaderboards.
 - Weapons, bonus categories and Yellow/Orange/Red value ranges come from the Torn wiki and live in `scripts/build-cache.js` (run `node scripts/build-cache.js` to rebuild `content/cache.json`). Cache weapons roll damage and accuracy up to +15 over the base minimum. The Heavy and Melee pools are best-effort from the wiki tables.
 - Every pull is kept in **My pulls**. Only pulls from the current week can be displayed; others can then vote (not on their own). The most-voted display each week is Degen of the Week.
 - Weapon pictures load from torn.com using item ids fetched once from the public item list at a player's login (the key is never stored).
+- Each pull can roll a camo (about 60% do): 12 designed skins (Urban Ash, Woodland Rot, Desert Dust, Arctic Whiteout, Crimson Tiger, Forge Fire, Toxic Spill, Midnight Hex, Tornado Alley, Blood Moon, Gold Rush, and the rare Pampas Fox) with a CS-style wear float and tier (Factory New to Battle-Scarred). Opening plays a scrolling reel that lands on the real, server-rolled pull.
+- Also in the Degen Center: Heads or Tails and Rock Paper Scissors against the house, each with best-streak, most-wins and most-played leaderboards. Nothing here affects points.

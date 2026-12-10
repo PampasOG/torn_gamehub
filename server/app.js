@@ -9,7 +9,8 @@ const { createAuth } = require('./auth');
 const { createService } = require('./service');
 const { createRiddles } = require('./riddles');
 const { createIdeas } = require('./ideas');
-const { createCache } = require('./cache');
+const { createCache, SKINS } = require('./cache');
+const { createDegen } = require('./degen');
 const { createWordleWords } = require('./wordlewords');
 const { UserError } = require('./games/wordle');
 const schedule = require('./schedule');
@@ -43,6 +44,7 @@ function createApp({ db, content, fetchImpl = fetch, now = Date.now }) {
   const words = createWordleWords({ db, now });
   const ideas = createIdeas({ db, now });
   const cache = createCache({ db, now });
+  const degen = createDegen({ db });
   app.use(auth.loadUser);
 
   // Block cross-site POSTs (the session cookie is also SameSite=Lax).
@@ -122,7 +124,7 @@ function createApp({ db, content, fetchImpl = fetch, now = Date.now }) {
   // ----- novelty: Cache Opener (no effect on any score) -----
   const idArg = (req) => idOf(req);
   const cacheState = (req) => ({ remaining: cache.remaining(req.user.id), caches: cache.CACHES, weeklyOpens: cache.WEEKLY_OPENS, week: weekStart(now()),
-    mine: cache.mine(req.user), feed: cache.feed(req.user), winners: cache.winners(req.user) });
+    pools: cache.pools(), skins: SKINS.map(([n]) => n), mine: cache.mine(req.user), feed: cache.feed(req.user), winners: cache.winners(req.user) });
   app.get('/api/novelty/cache', needUser, (req, res) => res.json(cacheState(req)));
   app.post('/api/novelty/cache/open', needUser, (req, res) => {
     const pull = cache.open(req.user, String((req.body && req.body.cache) || ''));
@@ -131,9 +133,13 @@ function createApp({ db, content, fetchImpl = fetch, now = Date.now }) {
   app.post('/api/novelty/cache/:id/display', needUser, (req, res) => { cache.display(req.user, idArg(req)); res.json(cacheState(req)); });
   app.post('/api/novelty/cache/:id/vote', needUser, (req, res) => { cache.vote(req.user, idArg(req)); res.json(cacheState(req)); });
   app.get('/api/novelty/cache/leaders', needUser, (_req, res) => res.json(cache.leaders()));
+  app.get('/api/novelty/stats', needUser, (req, res) => res.json(degen.mine(req.user.id)));
+  app.post('/api/novelty/flip', needUser, (req, res) => res.json(degen.flip(req.user, req.body && req.body.call)));
+  app.post('/api/novelty/rps', needUser, (req, res) => res.json(degen.rps(req.user, req.body && req.body.move)));
+  app.get('/api/novelty/leaders/:game', needUser, (req, res) => res.json(degen.leaders(req.params.game)));
   app.post('/api/admin/novelty/clear', auth.requireAdmin, (req, res) => {
     if (!req.body || req.body.confirm !== 'CLEAR') return res.status(400).json({ error: 'Type CLEAR to confirm.' });
-    cache.clearAll(); res.json({ ok: true });
+    cache.clearAll(); degen.clearAll(); res.json({ ok: true });
   });
 
   // ----- ideas and requests -----

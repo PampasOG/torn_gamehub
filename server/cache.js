@@ -11,6 +11,14 @@ const STAT_BOOST = 15;            // cache weapons roll up to +15 over the wiki 
 const ODDS = { yellow: 100, orange: 10, red: 1 };     // 100 : 10 : 1, no pity
 const SECOND_BONUS = { yellow: 0, orange: 0.05, red: 0.35 };
 const TIER_KEY = { yellow: 'y', orange: 'o', red: 'r' };
+// Camos. Names only here, the look of each one lives in public/style.css (.skin-*) and public/app.js (SKINS).
+const SKINS = [
+  ['Urban Ash', 12], ['Woodland Rot', 12], ['Desert Dust', 12], ['Arctic Whiteout', 10], ['Crimson Tiger', 9], ['Forge Fire', 9],
+  ['Toxic Spill', 8], ['Midnight Hex', 8], ['Tornado Alley', 8], ['Blood Moon', 5], ['Gold Rush', 3], ['Pampas Fox', 1],
+];
+const STOCK_CHANCE = 0.4;         // share of pulls that come with no camo
+const WEARS = [[0.07, 'Factory New'], [0.15, 'Minimal Wear'], [0.38, 'Field-Tested'], [0.45, 'Well-Worn'], [1.01, 'Battle-Scarred']];
+const wearName = (f) => WEARS.find(([max]) => f < max)[1];
 const rnd = (n) => crypto.randomInt(n);
 const chance = (p) => crypto.randomInt(1_000_000) < p * 1_000_000;
 const norm = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -36,7 +44,14 @@ function rollWeapon(cache, quality = rollQuality()) {
     return { name: b.name, value: lo + rnd(hi - lo + 1), unit: b.unit };
   });
   const stat = (base) => Math.round((base + (crypto.randomInt(STAT_BOOST * 100 + 1) / 100)) * 100) / 100;
-  return { weapon: w.name, cat: w.cat, quality, dmg: stat(w.dmg), acc: stat(w.acc), bonuses };
+  let skin = null;
+  let wear = null;
+  if (!chance(STOCK_CHANCE)) {
+    let r = rnd(SKINS.reduce((a, [, wt]) => a + wt, 0));
+    for (const [n, wt] of SKINS) { if (r < wt) { skin = n; break; } r -= wt; }
+    wear = crypto.randomInt(10000) / 10000;
+  }
+  return { weapon: w.name, cat: w.cat, quality, dmg: stat(w.dmg), acc: stat(w.acc), bonuses, skin, wear };
 }
 
 function createCache({ db, now = Date.now }) {
@@ -59,6 +74,9 @@ function createCache({ db, now = Date.now }) {
     CREATE TABLE IF NOT EXISTS item_ids (name TEXT PRIMARY KEY, id INTEGER NOT NULL);
   `);
 
+  const pcols = db.prepare('PRAGMA table_info(cache_pulls)').all().map((c) => c.name);
+  if (!pcols.includes('skin')) db.exec('ALTER TABLE cache_pulls ADD COLUMN skin TEXT');
+  if (!pcols.includes('wear')) db.exec('ALTER TABLE cache_pulls ADD COLUMN wear REAL');
   const imageFor = {};
   const loadIds = () => { for (const r of db.prepare('SELECT name, id FROM item_ids').all()) imageFor[r.name] = r.id; };
   loadIds();
@@ -78,6 +96,7 @@ function createCache({ db, now = Date.now }) {
   const pullView = (r, meId) => ({
     id: r.id, cache: r.cache, cacheName: CACHES[r.cache], weapon: r.weapon, cat: r.cat, quality: r.quality,
     dmg: r.dmg, acc: r.acc, bonuses: JSON.parse(r.bonuses), pulledAt: r.pulled_at, week: r.week,
+    skin: r.skin || null, wear: r.wear == null ? null : r.wear, wearName: r.wear == null ? null : wearName(r.wear),
     displayed: !!r.displayed, itemId: imageFor[norm(r.weapon)] || null,
     owner: r.name, ownerId: r.user_id, votes: r.votes || 0, voted: !!r.voted,
     canDisplay: !r.displayed && r.week === weekStart(now()) && r.user_id === meId,
@@ -98,8 +117,8 @@ function createCache({ db, now = Date.now }) {
     if (remaining(user.id)[cache] <= 0) throw new UserError('No opens left in that cache this week. Opens reset on Monday (TCT).', 429);
     const roll = rollWeapon(cache);
     const t = now();
-    const info = db.prepare(`INSERT INTO cache_pulls (user_id, cache, weapon, cat, quality, dmg, acc, bonuses, pulled_at, week)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(user.id, cache, roll.weapon, roll.cat, roll.quality, roll.dmg, roll.acc, JSON.stringify(roll.bonuses), t, weekStart(t));
+    const info = db.prepare(`INSERT INTO cache_pulls (user_id, cache, weapon, cat, quality, dmg, acc, bonuses, pulled_at, week, skin, wear)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(user.id, cache, roll.weapon, roll.cat, roll.quality, roll.dmg, roll.acc, JSON.stringify(roll.bonuses), t, weekStart(t), roll.skin, roll.wear);
     return db.prepare(`${SEL} WHERE p.id = ?`).get(user.id, info.lastInsertRowid);
   }
 
@@ -162,7 +181,10 @@ function createCache({ db, now = Date.now }) {
 
   function clearAll() { db.prepare('DELETE FROM cache_votes').run(); db.prepare('DELETE FROM cache_pulls').run(); }
 
-  return { open, mine, display, vote, feed, winners, leaders, remaining, clearAll, saveItems, hasIds, CACHES, WEEKLY_OPENS };
+  // Names (with picture ids) of every weapon in each cache, used only to fill the spinning reel.
+  const pools = () => Object.fromEntries(Object.entries(data.caches).map(([c, ws]) => [c, ws.map((w) => ({ name: w.name, itemId: imageFor[norm(w.name)] || null }))]));
+
+  return { pools, open, mine, display, vote, feed, winners, leaders, remaining, clearAll, saveItems, hasIds, CACHES, WEEKLY_OPENS };
 }
 
-module.exports = { createCache, rollWeapon, rollQuality, ODDS, CACHES };
+module.exports = { SKINS, wearName, createCache, rollWeapon, rollQuality, ODDS, CACHES };

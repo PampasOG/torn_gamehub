@@ -76,7 +76,7 @@ function header() {
   const link = (href, label) => h('a', { href, class: hash === href || (href !== '#/' && hash.startsWith(href)) ? 'on' : '' }, label);
   topEl.replaceChildren(...[
     h('a', { class: 'brand', href: '#/' }, logo(), h('span', {}, h('span', { class: 't1' }, 'The Next Level'), h('span', { class: 't2' }, 'Games'))),
-    me ? h('nav', {}, link('#/', 'Games'), link('#/leaders', 'Leaderboards'), link('#/ideas', 'Ideas'), link('#/novelty', 'Novelty'), me.isAdmin ? link('#/admin', 'Admin') : null) : h('nav'),
+    me ? h('nav', {}, link('#/', 'Games'), link('#/leaders', 'Leaderboards'), link('#/ideas', 'Ideas'), link('#/novelty', 'Degen Center'), me.isAdmin ? link('#/admin', 'Admin') : null) : h('nav'),
     me ? h('span', { class: 'who' }, `${me.name} [${me.id}]`) : null,
     me ? h('button', { class: 'ghost', onclick: async () => { forgetKey(); await api('/api/logout', {}); me = null; route(); } }, 'Log out') : null,
   ].filter(Boolean));
@@ -818,25 +818,103 @@ async function renderAdmin() {
 
 // ---------- novelty: Cache Opener ----------
 async function renderNovelty() {
-  app.replaceChildren(h('h1', {}, 'Novelty games'),
-    h('p', { class: 'muted' }, 'Just for fun. Always open, and nothing here touches any score or points board.'),
+  app.replaceChildren(h('h1', {}, 'Degen Center'),
+    h('p', { class: 'muted' }, 'Just for fun. Always open, and nothing here touches any score or points board. Every game has its own leaderboard.'),
     h('div', { class: 'cards' },
       h('a', { class: 'card', href: '#/novelty/cache' }, h('h3', {}, 'Cache Opener'),
-        h('p', { class: 'muted small' }, 'Open Ranked War caches: 10 opens a week of each cache. Show off your best pulls and vote for the Degen of the Week.'),
-        h('span', { class: 'badge live' }, 'Always open'))));
+        h('p', { class: 'muted small' }, 'Open Ranked War caches: 10 opens a week of each cache. Pull camos, display your best and vote for the Degen of the Week.'), h('span', { class: 'badge live' }, 'Always open')),
+      h('a', { class: 'card', href: '#/novelty/flip' }, h('h3', {}, 'Heads or Tails'),
+        h('p', { class: 'muted small' }, 'Call it in the air. How long can your streak run?'), h('span', { class: 'badge live' }, 'Always open')),
+      h('a', { class: 'card', href: '#/novelty/rps' }, h('h3', {}, 'Rock Paper Scissors'),
+        h('p', { class: 'muted small' }, 'Take on the house. Draws keep your streak alive.'), h('span', { class: 'badge live' }, 'Always open'))));
 }
 
+// Shared page for the two quick games.
+async function renderQuick(game) {
+  const isFlip = game === 'flip';
+  let stats = (await api('/api/novelty/stats'))[game];
+  const msg = h('div', { class: 'msg' });
+  const result = h('div', { class: 'quick-result' }, h('span', { class: 'muted' }, isFlip ? 'Call it.' : 'Pick your move.'));
+  const board = h('div');
+  const stat = () => h('p', { class: 'muted' }, `Played ${stats.plays} · Won ${stats.wins} · Lost ${stats.losses}${isFlip ? '' : ` · Drew ${stats.draws}`} · Streak ${stats.streak} · Best streak ${stats.best}`);
+  const statEl = h('div', {}, stat());
+  async function play(choice) {
+    buttons.forEach((b) => { b.disabled = true; });
+    try {
+      if (isFlip) result.replaceChildren(h('div', { class: 'coin spin' }, '?'));
+      const r = await api(`/api/novelty/${game}`, isFlip ? { call: choice } : { move: choice });
+      stats = r.stats; msg.textContent = '';
+      const word = r.outcome === 'win' ? 'You win' : r.outcome === 'lose' ? 'You lose' : 'Draw';
+      setTimeout(() => {
+        result.replaceChildren(isFlip ? h('div', { class: `coin ${r.result}` }, r.result === 'heads' ? 'H' : 'T') : null,
+          h('div', { class: `quick-line ${r.outcome}` }, isFlip ? `${r.result.toUpperCase()}! ${word}.` : `You: ${r.move}. House: ${r.house}. ${word}.`));
+        statEl.replaceChildren(stat());
+        buttons.forEach((b) => { b.disabled = false; });
+        drawBoard();
+      }, isFlip ? 700 : 150);
+    } catch (ex) { msg.className = 'msg err'; msg.textContent = ex.message; buttons.forEach((b) => { b.disabled = false; }); }
+  }
+  const choices = isFlip ? ['heads', 'tails'] : ['rock', 'paper', 'scissors'];
+  const buttons = choices.map((c) => h('button', { onclick: () => play(c) }, c));
+  async function drawBoard() {
+    const l = await api(`/api/novelty/leaders/${game}`);
+    const tbl = (title, rows, key) => h('div', { class: 'panel' }, h('h3', {}, title), rows.length ? h('div', { class: 'scroll' }, h('table', {},
+      h('tbody', {}, ...rows.map((r, i) => h('tr', {}, h('td', {}, i + 1), h('td', {}, r.name), h('td', {}, r[key])))))) : h('p', { class: 'muted small' }, 'Nobody yet.'));
+    board.replaceChildren(tbl('Best streak', l.bestStreak, 'best'), tbl('Most wins', l.mostWins, 'wins'), tbl('Most played', l.mostPlays, 'plays'));
+  }
+  app.replaceChildren(h('a', { href: '#/novelty' }, '← Degen Center'), h('h1', {}, isFlip ? 'Heads or Tails' : 'Rock Paper Scissors'),
+    h('div', { class: 'panel center' }, result, h('div', { class: 'row quick-btns' }, ...buttons), msg, statEl), board);
+  await drawBoard();
+}
+const renderFlip = () => renderQuick('flip');
+const renderRps = () => renderQuick('rps');
+
 const QUALITY = { yellow: 'Yellow', orange: 'Orange', red: 'Red' };
-function weaponCard(p, actions) {
-  const img = p.itemId ? h('img', { src: `https://www.torn.com/images/items/${p.itemId}/large.png`, alt: p.weapon, loading: 'lazy', referrerpolicy: 'no-referrer' }) : null;
+const SKIN_CLASS = { 'Urban Ash': 'urban', 'Woodland Rot': 'woodland', 'Desert Dust': 'desert', 'Arctic Whiteout': 'arctic', 'Crimson Tiger': 'tiger', 'Forge Fire': 'forge',
+  'Toxic Spill': 'toxic', 'Midnight Hex': 'hex', 'Tornado Alley': 'tornado', 'Blood Moon': 'bloodmoon', 'Gold Rush': 'gold', 'Pampas Fox': 'fox' };
+function picFor(itemId, name) {
+  const img = itemId ? h('img', { src: `https://www.torn.com/images/items/${itemId}/large.png`, alt: name, loading: 'lazy', referrerpolicy: 'no-referrer' }) : null;
   if (img) img.addEventListener('error', () => img.remove());
-  return h('div', { class: `wcard q-${p.quality}` },
-    h('div', { class: 'wpic' }, img, img ? null : h('span', { class: 'wfallback' }, p.weapon)),
+  return { img, fallback: img ? null : h('span', { class: 'wfallback' }, name) };
+}
+function wearBar(w) {
+  const mark = h('i');
+  mark.style.left = `${(w * 100).toFixed(1)}%`; // set through the CSSOM, which the CSP allows (style attributes are blocked)
+  return h('div', { class: 'wearbar', title: `Float ${w.toFixed(4)}` }, mark);
+}
+function weaponCard(p, actions) {
+  const { img, fallback } = picFor(p.itemId, p.weapon);
+  const pic = h('div', { class: `wpic ${p.skin ? `skin skin-${SKIN_CLASS[p.skin] || 'urban'}` : ''}` }, img, fallback);
+  if (p.wear != null) pic.style.setProperty('--wear', String(p.wear));
+  return h('div', { class: `wcard q-${p.quality}` }, pic,
     h('div', { class: 'wstats' }, h('span', {}, `✶ ${p.dmg.toFixed(2)}`), h('span', {}, `⌖ ${p.acc.toFixed(2)}`)),
     h('div', { class: 'wname' }, p.weapon),
+    h('div', { class: 'skinline' }, p.skin ? `${p.skin} · ${p.wearName}` : 'Stock (no camo)'),
+    p.wear != null ? wearBar(p.wear) : null,
+    p.wear != null ? h('div', { class: 'muted small' }, `Float ${p.wear.toFixed(4)}`) : null,
     h('div', { class: 'muted small' }, `${QUALITY[p.quality]} · ${p.cacheName}`),
     h('ul', { class: 'wbonus' }, ...p.bonuses.map((b) => h('li', {}, `${b.name} ${b.value}${b.unit.startsWith('%') ? '' : ' '}${b.unit}`))),
     actions || null);
+}
+
+// The reel: a strip of weapons that scrolls and slows to a stop on the real (already rolled) pull.
+const REEL_W = 132; const REEL_STOP = 40;
+function reelItems(pool, pull) {
+  const items = [];
+  for (let i = 0; i < 52; i++) {
+    const w = pool[Math.floor(Math.random() * pool.length)];
+    const r = Math.random();
+    items.push({ name: w.name, itemId: w.itemId, quality: r < 0.78 ? 'yellow' : r < 0.95 ? 'orange' : 'red' });
+  }
+  items[REEL_STOP] = { name: pull.weapon, itemId: pull.itemId, quality: pull.quality };
+  return items;
+}
+function reelView(items) {
+  const track = h('div', { class: 'reel-track' }, ...items.map((it) => {
+    const { img, fallback } = picFor(it.itemId, it.name);
+    return h('div', { class: `reel-item q-${it.quality}` }, h('div', { class: 'wpic' }, img, fallback), h('div', { class: 'reel-name' }, it.name));
+  }));
+  return { track, box: h('div', { class: 'reel' }, track, h('div', { class: 'reel-mark' })) };
 }
 
 async function renderCache() {
@@ -849,13 +927,34 @@ async function renderCache() {
     try { st = await api(path, {}); msg.textContent = ''; } catch (ex) { msg.className = 'msg err'; msg.textContent = ex.message; }
     draw();
   }
+  let reel = null; // { items, pull }
+  async function finishReel() {
+    if (!reel) return;
+    last = reel.pull; reel = null; tab = 'open';
+    try { st = await api('/api/novelty/cache'); } catch (ex) { /* keep old state */ }
+    draw();
+  }
   async function open(c) {
+    if (reel) return;
     try {
       const r = await api('/api/novelty/cache/open', { cache: c });
-      last = r.pull; msg.textContent = '';
-      st = await api('/api/novelty/cache');
-    } catch (ex) { msg.className = 'msg err'; msg.textContent = ex.message; }
-    draw();
+      msg.textContent = ''; last = null; tab = 'open';
+      reel = { pull: r.pull, items: reelItems(st.pools[c], r.pull) };
+      st.remaining = r.remaining;
+      draw();
+      const track = body.querySelector('.reel-track');
+      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!track || reduce) return finishReel();
+      const boxW = track.parentElement.clientWidth;
+      const jitter = (Math.random() - 0.5) * (REEL_W * 0.7);
+      const target = -(REEL_STOP * REEL_W + REEL_W / 2 - boxW / 2 + jitter);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        track.style.transition = 'transform 5.6s cubic-bezier(0.1, 0.75, 0.12, 1)';
+        track.style.transform = `translateX(${target}px)`;
+      }));
+      const timer = setTimeout(finishReel, 6000);
+      cleanups.push(() => clearTimeout(timer));
+    } catch (ex) { msg.className = 'msg err'; msg.textContent = ex.message; draw(); }
   }
   const showBtn = (p) => (p.canDisplay ? h('button', { class: 'small', onclick: () => act(`/api/novelty/cache/${p.id}/display`) }, 'Display it') : null);
   const badge = (p) => (p.displayed ? h('span', { class: 'badge live' }, `Displayed · ${p.votes} vote${p.votes === 1 ? '' : 's'}`) : null);
@@ -874,9 +973,10 @@ async function renderCache() {
     let content;
     if (tab === 'open') {
       content = h('div', {},
+        reel ? h('div', { class: 'panel' }, reelView(reel.items).box, h('div', { class: 'row' }, h('button', { class: 'ghost small', onclick: finishReel }, 'Skip'))) : null,
         h('div', { class: 'cards' }, ...Object.entries(st.caches).map(([id, name]) => h('div', { class: 'card' }, h('h3', {}, name),
           h('p', { class: 'muted small' }, `${st.remaining[id]} of ${st.weeklyOpens} opens left this week`),
-          h('button', { disabled: st.remaining[id] <= 0 ? '' : null, onclick: () => open(id) }, 'Open')))),
+          h('button', { disabled: st.remaining[id] <= 0 || reel ? '' : null, onclick: () => open(id) }, 'Open')))),
         last ? h('div', { class: 'panel center' }, h('h3', {}, 'You pulled'), weaponCard(last, showBtn(last))) : null,
         h('p', { class: 'muted small' }, 'Opens reset every Monday (TCT). Odds are hidden. Every pull is saved in My pulls, but only pulls from this week can be displayed.'));
     } else if (tab === 'mine') {
@@ -897,9 +997,9 @@ async function renderCache() {
   app.replaceChildren(h('a', { href: '#/novelty' }, '← Novelty'), h('h1', {}, 'Cache Opener'),
     h('p', { class: 'muted' }, 'Ranked War caches, just for fun. No points. Most-voted display each week is crowned Degen of the Week.'),
     body, me.isAdmin ? h('p', {}, h('button', { class: 'ghost small', onclick: async () => {
-      if (prompt('Type CLEAR to delete every cache pull and vote') !== 'CLEAR') return;
+      if (prompt('Type CLEAR to delete every cache pull, vote and mini-game stat') !== 'CLEAR') return;
       try { await api('/api/admin/novelty/clear', { confirm: 'CLEAR' }); st = await api('/api/novelty/cache'); last = null; draw(); } catch (ex) { msg.textContent = ex.message; }
-    } }, 'Admin: clear all cache pulls')) : null);
+    } }, 'Admin: clear all Degen Center data')) : null);
   draw();
 }
 
@@ -917,6 +1017,8 @@ const routes = {
   '#/ideas': renderIdeas,
   '#/novelty': renderNovelty,
   '#/novelty/cache': renderCache,
+  '#/novelty/flip': renderFlip,
+  '#/novelty/rps': renderRps,
   '#/play/wordsearch': renderWordsearch,
   '#/play/riddle': renderRiddle,
   '#/play/wordle': renderWordle,

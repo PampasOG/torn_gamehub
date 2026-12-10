@@ -20,6 +20,8 @@ test('rolls stay inside the wiki ranges and bonus rules', () => {
       const w = data.caches[cache].find((x) => x.name === r.weapon);
       assert.ok(w, 'weapon is in the pool');
       assert.ok(r.dmg >= w.dmg && r.dmg <= w.dmg + 15 && r.acc >= w.acc && r.acc <= w.acc + 15);
+      assert.ok((r.skin === null) === (r.wear === null));
+      if (r.skin) assert.ok(r.wear >= 0 && r.wear < 1);
       assert.ok(r.bonuses.length >= 1 && r.bonuses.length <= 2);
       if (q === 'yellow') assert.equal(r.bonuses.length, 1);
       assert.equal(new Set(r.bonuses.map((b) => b.name)).size, r.bonuses.length);
@@ -73,5 +75,29 @@ test('opens are limited per cache, history is kept, display and votes follow the
   // Admin clear (Alice is admin id 1).
   assert.equal((await t.api('alice', 'POST', '/api/admin/novelty/clear', { confirm: 'CLEAR' })).status, 200);
   assert.equal((await t.api('alice', 'GET', '/api/novelty/cache')).json.mine.length, 0);
+  t.close();
+});
+
+test('heads/tails and rock paper scissors track streaks and leaderboards', async () => {
+  const t = await start(P, '2026-12-16T10:00:00Z');
+  assert.equal((await t.api('alice', 'POST', '/api/login', { apiKey: KEYS.alice })).status, 200);
+  assert.equal((await t.api('alice', 'POST', '/api/novelty/flip', { call: 'edge' })).status, 400);
+  assert.equal((await t.api('alice', 'POST', '/api/novelty/rps', { move: 'lizard' })).status, 400);
+  let wins = 0; let streak = 0; let best = 0;
+  for (let i = 0; i < 60; i++) {
+    const r = (await t.api('alice', 'POST', '/api/novelty/flip', { call: 'heads' })).json;
+    assert.ok(['heads', 'tails'].includes(r.result));
+    if (r.outcome === 'win') { wins++; streak++; best = Math.max(best, streak); } else streak = 0;
+    assert.equal(r.stats.streak, streak);
+  }
+  const s = (await t.api('alice', 'GET', '/api/novelty/stats')).json;
+  assert.equal(s.flip.plays, 60); assert.equal(s.flip.wins, wins); assert.equal(s.flip.best, best);
+  for (let i = 0; i < 30; i++) {
+    const r = (await t.api('alice', 'POST', '/api/novelty/rps', { move: 'rock' })).json;
+    assert.ok(['win', 'lose', 'draw'].includes(r.outcome));
+  }
+  const l = (await t.api('alice', 'GET', '/api/novelty/leaders/rps')).json;
+  assert.equal(l.mostPlays[0].plays, 30);
+  assert.equal((await t.api('alice', 'GET', '/api/novelty/leaders/nope')).status, 404);
   t.close();
 });
