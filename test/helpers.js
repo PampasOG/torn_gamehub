@@ -3,6 +3,7 @@ process.env.ALLOWED_FACTIONS = 'Test Faction,777';
 process.env.START_DATE = '2026-12-14';
 process.env.ADMIN_IDS = '1';
 process.env.IP_SALT = 'test-salt';
+process.env.SCHEDULE_SHUFFLE = '0';
 
 const { open } = require('../server/db');
 const { load } = require('../server/content');

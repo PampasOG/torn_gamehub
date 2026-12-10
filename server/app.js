@@ -10,7 +10,7 @@ const { createAuth } = require('./auth');
 const { createService } = require('./service');
 const { createRiddles } = require('./riddles');
 const { UserError } = require('./games/wordle');
-const { weekStart, monthOf } = require('./schedule');
+const { weekStart, monthOf, currentPuzzle, daySchedule } = require('./schedule');
 
 function createApp({ db, content, fetchImpl = fetch, now = Date.now }) {
   const app = express();
@@ -76,7 +76,7 @@ function createApp({ db, content, fetchImpl = fetch, now = Date.now }) {
   });
 
   const needUser = auth.requireUser;
-  app.get('/api/games', needUser, (req, res) => res.json({ games: svc.listGames(req.user), serverTime: now() }));
+  app.get('/api/games', needUser, (req, res) => res.json({ games: svc.listGames(req.user), nextDropAt: svc.nextDropAt(), serverTime: now() }));
   app.get('/api/games/:game', needUser, (req, res) => res.json(svc.view(req.user, req.params.game)));
   app.post('/api/games/:game/submit', needUser, (req, res) => {
     res.json(svc.submit(req.user, req.params.game, req.body && req.body.input, auth.ipHash(req.ip)));
@@ -101,6 +101,13 @@ function createApp({ db, content, fetchImpl = fetch, now = Date.now }) {
     if (!Number.isInteger(id)) throw new UserError('Bad id.');
     return id;
   };
+  app.get('/api/admin/schedule', admin, (_req, res) => {
+    const names = ['Wordle', 'Unscrambler', 'Word Search', 'Riddle'];
+    const cur = Math.max(0, currentPuzzle(1, now()).day);
+    const days = Array.from({ length: 7 }, (_, i) => cur + i).map((d) => ({ day: d,
+      drops: daySchedule(d, 4).map((x) => ({ game: names[x.game - 1], at: x.at })) }));
+    res.json({ days });
+  });
   app.get('/api/admin/riddles', admin, (_req, res) => res.json(riddles.list()));
   app.post('/api/admin/riddles', admin, (req, res) => { riddles.add(req.body, req.user.id); res.json(riddles.list()); });
   app.post('/api/admin/riddles/bulk', admin, (req, res) => {

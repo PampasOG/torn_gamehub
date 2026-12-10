@@ -4,7 +4,7 @@ Daily puzzle games and leaderboards for a Torn City faction. Players log in with
 
 ## How it plays
 
-- **Four game slots**, released daily and staggered 6 hours apart (TCT): game 1 at 00:00, game 2 at 06:00, game 3 at 12:00, game 4 at 18:00. Change them with `SLOT_HOURS`.
+- **One game drops every 6 hours** (TCT 00:00, 06:00, 12:00, 18:00, change with `SLOT_HOURS`). Each day all four games release once, but the order is shuffled every day (a secret shuffle seeded from `SCHEDULE_SEED`, falling back to `IP_SALT`), so nobody knows which game is next. Players see a countdown to the next drop. Admins can see the upcoming order on the Admin page. Set `SCHEDULE_SHUFFLE=0` for a fixed order.
 - All four games are live: **Torn Wordle** (slot 1), **Unscrambler** (slot 2), **Torn Word Search** (slot 3) and the **Daily Riddle** (slot 4).
 - Themed as The Next Level Forge (black, red and white with forge embers).
 - **Riddles are typed in by admins** (anyone in `ADMIN_IDS`): open **Admin > Riddles**, add them one at a time or paste many (`question ||| answer1 ; answer2 ||| hint`, one per line). One releases per day in queue order. Add 10 or more before launch; the page warns when fewer than 7 are queued. Released riddles can be edited but not deleted.

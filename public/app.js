@@ -127,35 +127,35 @@ function renderLogin(opts) {
 
 // ---------- home ----------
 async function renderHome() {
-  const { games, serverTime } = await api('/api/games');
+  const { games, serverTime, nextDropAt } = await api('/api/games');
   skew = serverTime - Date.now();
-  const cards = games.map((g) => {
+  const ordered = [...games].sort((x, y) => (y.releasedAt || 0) - (x.releasedAt || 0)); // newest drop first
+  const cards = ordered.map((g) => {
     const live = g.state === 'live';
     const p = g.play;
+    const fresh = live && g.releasedAt && now() - g.releasedAt < 6 * 3600 * 1000;
     let status = null;
     if (g.stub) status = h('span', { class: 'badge' }, 'Coming soon');
     else if (g.state === 'empty') status = h('span', { class: 'badge warn' }, 'Not added yet');
-    else if (g.state === 'not_started') status = h('span', { class: 'badge' }, 'Launching soon');
+    else if (g.state === 'not_started') status = h('span', { class: 'badge' }, 'Not dropped yet');
     else if (p && p.solved) status = h('span', { class: 'badge done' }, p.counted ? `Done: #${p.rank}, +${p.points + p.bonusPoints} pts` : 'Done (no points this week)');
-    else if (p && p.failed) status = h('span', { class: 'badge fail' }, 'Failed today');
+    else if (p && p.failed) status = h('span', { class: 'badge fail' }, 'Failed');
     else if (p) status = h('span', { class: 'badge live' }, 'In progress');
-    else status = h('span', { class: 'badge live' }, 'Live now');
-    const timer = h('span', { class: 'muted small' });
-    if (!g.stub) {
-      timer.append(live ? 'Next puzzle in ' : 'Opens in ');
-      const t = h('b'); timer.append(t);
-      countdown(t, g.nextReleaseAt, () => renderHome());
-    }
-    return h(live ? 'a' : 'div', { class: `card${g.stub ? ' stub' : ''}`, href: live ? `#/play/${g.id}` : null },
+    else status = h('span', { class: 'badge live' }, fresh ? 'New drop' : 'Live now');
+    return h(live ? 'a' : 'div', { class: `card${g.stub ? ' stub' : ''}${g.state === 'not_started' ? ' idle' : ''}`, href: live ? `#/play/${g.id}` : null },
       h('div', { class: 'row' }, h('h3', {}, g.name), status),
       h('div', { class: 'muted' }, g.blurb),
-      !g.stub ? h('div', { class: 'small' }, `New puzzle daily at ${tct(g.releasedAt || g.nextReleaseAt)} (${local(g.releasedAt || g.nextReleaseAt)} your time)`) : null,
-      g.weekAlreadyScored && live ? h('div', { class: 'small' }, 'You already scored in this game this week. Replays still count towards the monthly board.') : null,
-      timer);
+      g.releasedAt ? h('div', { class: 'small' }, `Dropped ${tct(g.releasedAt)} (${local(g.releasedAt)} your time)`) : null,
+      g.weekAlreadyScored && live ? h('div', { class: 'small' }, 'You already scored in this game this week. Replays still count towards the monthly board.') : null);
   });
+  const t = h('b');
+  const banner = h('div', { class: 'panel drop' }, h('span', { class: 'muted' }, 'Next game drops in '), t,
+    h('span', { class: 'muted small' }, ` at ${tct(nextDropAt)} (${local(nextDropAt)} your time)`));
+  countdown(t, nextDropAt, () => renderHome());
   app.replaceChildren(
     h('div', { class: 'panel' }, h('h1', {}, `Welcome, ${me.name}`),
-      h('p', { class: 'muted' }, 'Fastest finisher of each puzzle earns 10 points, then 6, 3 and 1 for everyone else. Only your first finish per game each week scores.')),
+      h('p', { class: 'muted' }, 'A new game drops every 6 hours, and which one is a surprise. Fastest finisher of each puzzle earns 10 points, then 6, 3 and 1 for everyone else. Only your first finish per game each week scores.')),
+    banner,
     h('div', { class: 'cards' }, cards));
 }
 
@@ -187,7 +187,7 @@ async function renderWordle() {
       ...[...row].map((ch) => h('button', { class: best[ch] || '', onclick: () => key(ch) }, ch)),
       i === 2 ? h('button', { class: 'wide', onclick: () => key('Backspace') }, '⌫') : null)));
     footer.replaceChildren();
-    if (over()) { footer.append('Next puzzle in '); const t = h('b'); footer.append(t); countdown(t, v.nextReleaseAt, () => renderWordle()); }
+    if (over()) { footer.append('Next game drops in '); const t = h('b'); footer.append(t); countdown(t, v.nextDropAt, () => renderWordle()); }
   }
   const over = () => v.solved || v.failed;
 
@@ -279,8 +279,8 @@ async function renderUnscramble() {
     else parts.push(answer, tiles, controls);
     box.replaceChildren(...parts);
     if (v.finished) {
-      const f = h('div', { class: 'msg muted small' }, 'Next puzzle in ');
-      const tt = h('b'); f.append(tt); countdown(tt, v.nextReleaseAt, () => renderUnscramble());
+      const f = h('div', { class: 'msg muted small' }, 'Next game drops in ');
+      const tt = h('b'); f.append(tt); countdown(tt, v.nextDropAt, () => renderUnscramble());
       box.append(f);
     }
   }
@@ -334,7 +334,7 @@ async function renderWordsearch() {
     const got = new Set(v.found.map((f) => f.word));
     list.replaceChildren(...v.words.map((w) => h('span', { class: got.has(w) ? 'got' : '' }, w)));
     foot.replaceChildren();
-    if (v.solved) { foot.append('Next puzzle in '); const t = h('b'); foot.append(t); countdown(t, v.nextReleaseAt, () => renderWordsearch()); }
+    if (v.solved) { foot.append('Next game drops in '); const t = h('b'); foot.append(t); countdown(t, v.nextDropAt, () => renderWordsearch()); }
   }
   const cellAt = (e) => {
     const el = document.elementFromPoint(e.clientX, e.clientY);
@@ -413,8 +413,8 @@ async function renderRiddle() {
       parts.push(h('form', { onsubmit: (e) => { e.preventDefault(); submit(); } }, input, h('div', { class: 'row', style: null }, h('button', { type: 'submit' }, 'Answer'))));
     } else {
       parts.push(h('p', { class: 'msg' }, v.solved ? 'Solved. The answer: ' : 'The answer was: ', h('b', {}, v.answer || '')));
-      const f = h('div', { class: 'msg muted small' }, 'Next puzzle in '); const t = h('b'); f.append(t);
-      countdown(t, v.nextReleaseAt, () => renderRiddle()); parts.push(f);
+      const f = h('div', { class: 'msg muted small' }, 'Next game drops in '); const t = h('b'); f.append(t);
+      countdown(t, v.nextDropAt, () => renderRiddle()); parts.push(f);
     }
     box.replaceChildren(...parts);
   }
@@ -529,6 +529,9 @@ async function renderRiddlesAdmin() {
 
 async function renderAdmin() {
   const d = await api('/api/admin/flags');
+  const sd = await api('/api/admin/schedule');
+  const sched = h('div', { class: 'scroll' }, h('table', {}, h('thead', {}, h('tr', {}, ['Day', 'Drops (TCT)'].map((x) => h('th', {}, x)))),
+    h('tbody', {}, sd.days.map((r) => h('tr', {}, h('td', {}, new Date(r.drops[0].at).toISOString().slice(0, 10)), h('td', {}, r.drops.map((x) => `${tct(x.at).slice(0, 5)} ${x.game}`).join('   ·   ')))))));
   const log = h('div');
   async function showLog(id, name) {
     const r = await api(`/api/admin/user/${id}`);
@@ -548,6 +551,7 @@ async function renderAdmin() {
     sec('Several players on one network', 'Same hashed IP used by more than one account.', ['Players', 'Accounts'], d.sharedIp.map((r) => h('tr', {}, h('td', {}, r.players), h('td', {}, r.n)))),
     sec('Heavy guessing', '25+ misses on one puzzle (looks like brute forcing).', ['Player', 'Game', 'Day', 'Submissions', 'Misses'], d.heavy.map((r) => h('tr', {}, h('td', {}, link(r)), h('td', {}, r.game), h('td', {}, r.day), h('td', {}, r.submissions), h('td', {}, r.misses)))),
     sec('Wordle in one guess, repeatedly', 'Solved on the first guess two or more times.', ['Player', 'Times'], d.oneShot.map((r) => h('tr', {}, h('td', {}, link(r)), h('td', {}, r.n)))),
+    h('div', { class: 'panel' }, h('h3', {}, 'Release schedule (admin only)'), h('p', { class: 'muted small' }, 'Games are shuffled across the four 6-hour slots each day. Do not share this: it spoils the surprise.'), sched),
     log);
 }
 

@@ -140,3 +140,6 @@ tr.top1 td:nth-child(2) { color: var(--white); font-weight: 700; }
 .tos th { width: 150px; white-space: nowrap; text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--white); }
 .tos td { color: var(--muted); font-size: 14px; }
 .hero form { max-width: 420px; margin: 0 auto; }
+
+.panel.drop { text-align: center; font-size: 18px; padding: 12px; border-top-color: var(--ember); }
+.panel.drop b { font-family: var(--display); font-size: 28px; letter-spacing: .08em; color: var(--white); text-shadow: 0 0 12px rgba(224, 42, 34, .7); }

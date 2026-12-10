@@ -22,6 +22,10 @@ const config = {
   adminIds: list(process.env.ADMIN_IDS).map((s) => parseInt(s, 10)).filter(Number.isFinite),
   // Salt used when hashing IPs (never store raw IPs).
   ipSalt: process.env.IP_SALT || 'change-me',
+  // Each day the four games are shuffled across the four release slots (set SCHEDULE_SHUFFLE=0 for a fixed order).
+  shuffleSlots: process.env.SCHEDULE_SHUFFLE !== '0',
+  // Secret seed for the shuffle so the order cannot be worked out in advance (defaults to IP_SALT).
+  scheduleSeed: process.env.SCHEDULE_SEED || process.env.IP_SALT || 'change-me',
   // First day of puzzle 0 (UTC date, should be a Monday). Day 0 releases at the slot times below.
   startDate: process.env.START_DATE || '2026-12-14',
   // Release hour (TCT == UTC) for each game slot. Game 1..4.

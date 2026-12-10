@@ -1,6 +1,6 @@
 'use strict';
 const config = require('./config');
-const { currentPuzzle, weekStart, monthOf, DAY } = require('./schedule');
+const { currentPuzzle, nextDrop, weekStart, monthOf, DAY } = require('./schedule');
 const { games, byId, contentFor } = require('./games');
 const { UserError } = require('./games/wordle');
 
@@ -62,7 +62,7 @@ function createService({ db, content, now = Date.now }) {
       game: game.id,
       name: game.name,
       puzzleDay: puzzle.day,
-      nextReleaseAt: puzzle.nextReleaseAt,
+      nextDropAt: nextDrop(games.length, now()),
       weekAlreadyScored: !row.counted && !!scoredThisWeek.get(user.id, game.id, puzzle.week),
       play: playSummary(row),
       ...game.view(st, data, row),
@@ -135,12 +135,14 @@ function createService({ db, content, now = Date.now }) {
     };
   }
 
+  function nextDropAt() { return nextDrop(games.length, now()); }
+
   function listGames(user) {
     const t = now();
     return games.map((g) => {
       const puzzle = currentPuzzle(g.slot, t);
       const base = { id: g.id, name: g.name, blurb: g.blurb, slot: g.slot, stub: !!g.stub,
-        state: g.stub ? 'coming_soon' : puzzle.state, nextReleaseAt: puzzle.nextReleaseAt,
+        state: g.stub ? 'coming_soon' : puzzle.state,
         releasedAt: puzzle.releasedAt, puzzleDay: puzzle.day };
       if (g.stub || puzzle.state !== 'live') return base;
       if (contentFor(g, puzzle.day, { content, db }) == null) return { ...base, state: 'empty' };
@@ -265,7 +267,7 @@ function createService({ db, content, now = Date.now }) {
     return db.prepare(`SELECT game, puzzle_day AS day, ts, input, correct FROM attempts WHERE user_id=? ORDER BY ts DESC LIMIT 300`).all(id);
   }
 
-  return { listGames, view, submit, points, monthly, fun, flags, userLog };
+  return { listGames, nextDropAt, view, submit, points, monthly, fun, flags, userLog };
 }
 
 module.exports = { createService };

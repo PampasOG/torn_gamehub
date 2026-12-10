@@ -329,3 +329,31 @@ test('leaderboard lists all four games', async () => {
     assert.deepEqual(Object.keys(fun.json.fastest).sort(), ['riddle', 'unscramble', 'wordle', 'wordsearch']);
   } finally { t.close(); }
 });
+
+test('shuffled schedule: each game releases once per day, in a different order on different days', () => {
+  const config = require('../server/config');
+  const { slotIndex, releaseAt, currentPuzzle, nextDrop, DAY } = require('../server/schedule');
+  config.shuffleSlots = true;
+  try {
+    const orders = new Set();
+    for (let d = 0; d < 30; d++) {
+      const slots = [1, 2, 3, 4].map((g) => slotIndex(g, d)).sort();
+      assert.deepEqual(slots, [0, 1, 2, 3]);
+      orders.add([1, 2, 3, 4].map((g) => slotIndex(g, d)).join(''));
+      for (const g of [1, 2, 3, 4]) {
+        const r = releaseAt(g, d), next = releaseAt(g, d + 1);
+        assert.ok(r >= Date.parse('2026-12-14T00:00:00Z') + d * DAY && r < Date.parse('2026-12-14T00:00:00Z') + (d + 1) * DAY);
+        // just before and at the release instant
+        assert.equal(currentPuzzle(g, r).day, d);
+        assert.equal(currentPuzzle(g, r).nextReleaseAt, next);
+        if (d > 0) assert.equal(currentPuzzle(g, r - 1).day, d - 1);
+      }
+    }
+    assert.ok(orders.size > 5, 'order should vary day to day');
+    // the next drop is always the earliest upcoming release across the games
+    const t = Date.parse('2026-12-16T03:00:00Z');
+    const upcoming = [1, 2, 3, 4].map((g) => currentPuzzle(g, t).nextReleaseAt);
+    assert.equal(nextDrop(4, t), Math.min(...upcoming));
+    assert.ok(nextDrop(4, t) - t <= 42 * 3600 * 1000);
+  } finally { config.shuffleSlots = false; }
+});
