@@ -6,8 +6,8 @@
 // days  - number of daily puzzles to generate (default 21 = 3 weeks)
 // seed  - any string; the same seed always produces the same puzzles
 //
-// Wordle answers come from content/wordle-theme.json (Torn themed, edit freely).
-// Unscrambler words come from the same 5-letter word pool (content/pool.json) and never repeat.
+// Both Wordle answers and Unscrambler words come from content/torn-words.json (Torn themed, edit freely).
+// Wordle never repeats an answer. The Unscrambler never repeats a word within a day, and cycles through the list.
 // Per day: words 1-5 are plain scrambles, 6-9 add 2 decoy letters, 10 adds 4, bonus adds 10.
 // Decoy letters are searched so the fewest other dictionary words can be built from the tiles.
 const fs = require('fs');
@@ -21,7 +21,7 @@ const read = (f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
 const valid = read('words5.json');
 const validSet = new Set(valid);
 let pool = read('pool.json');
-const theme = read('wordle-theme.json').filter((w) => w.length === 5);
+const theme = read('torn-words.json').filter((w) => /^[a-z]{5}$/.test(w));
 
 // Names, places and a few words that do not belong in a faction game.
 const EXCLUDE = new Set(`barry betty billy brock burke carol chang cohen colin corey craig danny devon diane donna
@@ -117,30 +117,38 @@ function toVec(word) {
 // --- wordle ---
 // Theme words that are not in the dictionary (e.g. xanax) are still fine: the server also accepts every answer as a valid guess.
 const offDict = theme.filter((w) => !validSet.has(w));
-if (offDict.length) console.log('Theme words not in dictionary (accepted as guesses anyway):', offDict.join(', '));
+if (offDict.length) console.log('Torn words not in dictionary (accepted as guesses anyway):', offDict.join(', '));
 // Always consume the same random numbers so that asking for more days never changes earlier days.
 const themeOrder = shuffle(theme);
-const nonTheme = shuffle(pool.filter((w) => !theme.includes(w)));
-const RESERVED = 150; // words kept aside as Wordle filler once the theme list runs out
-const wordleFiller = nonTheme.slice(0, RESERVED);
-const wordleDays = themeOrder.concat(wordleFiller).slice(0, days);
-if (wordleDays.length < days) throw new Error('Not enough Wordle words for that many days.');
+if (themeOrder.length < days) throw new Error(`Only ${themeOrder.length} Torn words, need ${days} for Wordle. Add more to content/torn-words.json.`);
+const wordleDays = themeOrder.slice(0, days);
 fs.writeFileSync(path.join(dir, 'wordle.json'), JSON.stringify({ days: wordleDays }, null, 2));
 
 // --- unscrambler ---
-const free = nonTheme.slice(RESERVED);
-if (free.length < days * 11) throw new Error('Not enough words for that many days.');
+// 11 Torn words per day taken from a shuffled deck; when the deck runs low it is reshuffled, never repeating a word within a day.
 const EXTRAS = [0, 0, 0, 0, 0, 2, 2, 2, 2, 4];
+if (theme.length < 11) throw new Error('Need at least 11 Torn words for the Unscrambler.');
+let deck = shuffle(theme);
+function dayWords(n) {
+  const picked = [];
+  while (picked.length < n) {
+    if (!deck.length) deck = shuffle(theme).filter((w) => !picked.includes(w)).concat(shuffle(theme).filter((w) => picked.includes(w)));
+    const w = deck.shift();
+    if (!picked.includes(w)) picked.push(w);
+  }
+  return picked;
+}
 const out = [];
 let worstBonusAlt = 0;
 for (let d = 0; d < days; d++) {
+  const answers = dayWords(11);
   const words = [];
   for (let i = 0; i < 10; i++) {
-    const answer = free.shift();
+    const answer = answers[i];
     const t = makeTiles(answer, EXTRAS[i], 600);
     words.push({ answer, letters: t.letters, extra: EXTRAS[i], alternates: t.alternates });
   }
-  const bAnswer = free.shift();
+  const bAnswer = answers[10];
   const bt = makeTiles(bAnswer, 10, 2500);
   worstBonusAlt = Math.max(worstBonusAlt, bt.alternates);
   out.push({ words, bonus: { answer: bAnswer, letters: bt.letters, extra: 10, alternates: bt.alternates } });

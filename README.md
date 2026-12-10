@@ -81,7 +81,7 @@ node scripts/build-content.js 42     # 6 weeks; earlier days stay identical
 git add content && git commit -m "More puzzles" && git push
 ```
 
-The same seed always gives the same puzzles, and asking for more days never changes earlier ones (do not edit `wordle-theme.json` between runs). Wordle answers come from `content/wordle-theme.json`; add more Torn words there and keep each at five letters. The generator can supply about 70 days of Unscrambler words before the word pool runs out.
+The same seed always gives the same puzzles, and asking for more days never changes earlier ones (do not edit `content/torn-words.json` between runs). Both Wordle answers and Unscrambler words come only from `content/torn-words.json` (147 five-letter Torn words). Wordle never repeats an answer, so it needs at least as many words as days; the Unscrambler uses 11 a day, cycles through the list, and never repeats a word within a day. Add more Torn words to that file (five letters each) before generating more than about 140 days.
 
 ## Adding games 3 and 4
 

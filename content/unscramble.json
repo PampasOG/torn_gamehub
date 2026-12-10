@@ -3,156 +3,788 @@
     {
       "words": [
         {
-          "answer": "chase",
+          "answer": "bills",
           "letters": [
-            "h",
-            "e",
-            "c",
-            "a",
-            "s"
-          ],
-          "extra": 0,
-          "alternates": 1
-        },
-        {
-          "answer": "forty",
-          "letters": [
-            "f",
-            "y",
-            "r",
-            "o",
-            "t"
-          ],
-          "extra": 0,
-          "alternates": 0
-        },
-        {
-          "answer": "guest",
-          "letters": [
-            "g",
-            "s",
-            "e",
-            "u",
-            "t"
-          ],
-          "extra": 0,
-          "alternates": 1
-        },
-        {
-          "answer": "bliss",
-          "letters": [
-            "s",
-            "b",
             "l",
             "i",
+            "l",
+            "b",
             "s"
           ],
           "extra": 0,
           "alternates": 0
         },
         {
-          "answer": "bacon",
-          "letters": [
-            "b",
-            "c",
-            "a",
-            "o",
-            "n"
-          ],
-          "extra": 0,
-          "alternates": 1
-        },
-        {
-          "answer": "apart",
-          "letters": [
-            "q",
-            "t",
-            "a",
-            "r",
-            "p",
-            "a",
-            "a"
-          ],
-          "extra": 2,
-          "alternates": 0
-        },
-        {
-          "answer": "mouse",
+          "answer": "medal",
           "letters": [
             "m",
-            "s",
-            "u",
-            "o",
-            "u",
-            "i",
+            "a",
+            "d",
+            "l",
             "e"
           ],
-          "extra": 2,
-          "alternates": 2
+          "extra": 0,
+          "alternates": 1
         },
         {
-          "answer": "label",
+          "answer": "docks",
+          "letters": [
+            "s",
+            "o",
+            "d",
+            "k",
+            "c"
+          ],
+          "extra": 0,
+          "alternates": 0
+        },
+        {
+          "answer": "booze",
           "letters": [
             "o",
-            "b",
             "e",
+            "z",
+            "o",
+            "b"
+          ],
+          "extra": 0,
+          "alternates": 0
+        },
+        {
+          "answer": "chain",
+          "letters": [
+            "c",
             "a",
-            "l",
+            "i",
+            "n",
+            "h"
+          ],
+          "extra": 0,
+          "alternates": 1
+        },
+        {
+          "answer": "plane",
+          "letters": [
+            "p",
             "a",
+            "e",
+            "b",
+            "n",
+            "x",
             "l"
           ],
           "extra": 2,
+          "alternates": 3
+        },
+        {
+          "answer": "jewel",
+          "letters": [
+            "e",
+            "e",
+            "x",
+            "l",
+            "w",
+            "j",
+            "e"
+          ],
+          "extra": 2,
           "alternates": 0
         },
         {
-          "answer": "rainy",
+          "answer": "stock",
           "letters": [
-            "n",
-            "r",
-            "y",
-            "i",
-            "n",
+            "c",
+            "k",
+            "c",
+            "t",
+            "o",
+            "k",
+            "s"
+          ],
+          "extra": 2,
+          "alternates": 1
+        },
+        {
+          "answer": "stats",
+          "letters": [
             "a",
+            "t",
+            "a",
+            "s",
+            "t",
+            "s",
             "q"
           ],
           "extra": 2,
           "alternates": 0
         },
         {
-          "answer": "board",
+          "answer": "bonds",
           "letters": [
-            "d",
-            "r",
-            "o",
-            "d",
             "b",
+            "c",
             "d",
+            "d",
+            "o",
+            "n",
+            "j",
             "v",
-            "f",
-            "a"
+            "s"
           ],
           "extra": 4,
-          "alternates": 8
+          "alternates": 0
         }
       ],
       "bonus": {
-        "answer": "floor",
+        "answer": "alibi",
+        "letters": [
+          "b",
+          "f",
+          "i",
+          "b",
+          "q",
+          "i",
+          "o",
+          "l",
+          "l",
+          "a",
+          "i",
+          "a",
+          "i",
+          "a",
+          "i"
+        ],
+        "extra": 10,
+        "alternates": 11
+      }
+    },
+    {
+      "words": [
+        {
+          "answer": "enemy",
+          "letters": [
+            "e",
+            "m",
+            "e",
+            "y",
+            "n"
+          ],
+          "extra": 0,
+          "alternates": 0
+        },
+        {
+          "answer": "chief",
+          "letters": [
+            "f",
+            "h",
+            "i",
+            "c",
+            "e"
+          ],
+          "extra": 0,
+          "alternates": 1
+        },
+        {
+          "answer": "medic",
+          "letters": [
+            "e",
+            "m",
+            "d",
+            "c",
+            "i"
+          ],
+          "extra": 0,
+          "alternates": 1
+        },
+        {
+          "answer": "safes",
+          "letters": [
+            "s",
+            "f",
+            "e",
+            "s",
+            "a"
+          ],
+          "extra": 0,
+          "alternates": 0
+        },
+        {
+          "answer": "races",
+          "letters": [
+            "c",
+            "e",
+            "r",
+            "a",
+            "s"
+          ],
+          "extra": 0,
+          "alternates": 8
+        },
+        {
+          "answer": "staff",
+          "letters": [
+            "t",
+            "f",
+            "a",
+            "m",
+            "f",
+            "s",
+            "m"
+          ],
+          "extra": 2,
+          "alternates": 0
+        },
+        {
+          "answer": "shell",
+          "letters": [
+            "l",
+            "l",
+            "l",
+            "e",
+            "s",
+            "l",
+            "h"
+          ],
+          "extra": 2,
+          "alternates": 1
+        },
+        {
+          "answer": "farms",
+          "letters": [
+            "f",
+            "v",
+            "m",
+            "s",
+            "r",
+            "r",
+            "a"
+          ],
+          "extra": 2,
+          "alternates": 0
+        },
+        {
+          "answer": "wards",
+          "letters": [
+            "r",
+            "w",
+            "d",
+            "z",
+            "s",
+            "r",
+            "a"
+          ],
+          "extra": 2,
+          "alternates": 2
+        },
+        {
+          "answer": "level",
+          "letters": [
+            "e",
+            "l",
+            "v",
+            "e",
+            "u",
+            "l",
+            "u",
+            "f",
+            "l"
+          ],
+          "extra": 4,
+          "alternates": 0
+        }
+      ],
+      "bonus": {
+        "answer": "trade",
+        "letters": [
+          "t",
+          "e",
+          "e",
+          "e",
+          "e",
+          "e",
+          "r",
+          "a",
+          "d",
+          "e",
+          "b",
+          "q",
+          "k",
+          "e",
+          "e"
+        ],
+        "extra": 10,
+        "alternates": 43
+      }
+    },
+    {
+      "words": [
+        {
+          "answer": "xanax",
+          "letters": [
+            "a",
+            "n",
+            "a",
+            "x",
+            "x"
+          ],
+          "extra": 0,
+          "alternates": -1
+        },
+        {
+          "answer": "flare",
+          "letters": [
+            "a",
+            "l",
+            "r",
+            "e",
+            "f"
+          ],
+          "extra": 0,
+          "alternates": 2
+        },
+        {
+          "answer": "blade",
+          "letters": [
+            "e",
+            "l",
+            "d",
+            "a",
+            "b"
+          ],
+          "extra": 0,
+          "alternates": 2
+        },
+        {
+          "answer": "prize",
+          "letters": [
+            "r",
+            "z",
+            "i",
+            "p",
+            "e"
+          ],
+          "extra": 0,
+          "alternates": 0
+        },
+        {
+          "answer": "drink",
+          "letters": [
+            "i",
+            "n",
+            "k",
+            "d",
+            "r"
+          ],
+          "extra": 0,
+          "alternates": 0
+        },
+        {
+          "answer": "camel",
+          "letters": [
+            "m",
+            "c",
+            "e",
+            "a",
+            "a",
+            "l",
+            "a"
+          ],
+          "extra": 2,
+          "alternates": 2
+        },
+        {
+          "answer": "coins",
+          "letters": [
+            "o",
+            "o",
+            "n",
+            "s",
+            "i",
+            "c",
+            "s"
+          ],
+          "extra": 2,
+          "alternates": 4
+        },
+        {
+          "answer": "heist",
+          "letters": [
+            "s",
+            "t",
+            "h",
+            "e",
+            "i",
+            "i",
+            "i"
+          ],
+          "extra": 2,
+          "alternates": 2
+        },
+        {
+          "answer": "track",
+          "letters": [
+            "r",
+            "t",
+            "k",
+            "c",
+            "a",
+            "k",
+            "p"
+          ],
+          "extra": 2,
+          "alternates": 0
+        },
+        {
+          "answer": "dubai",
+          "letters": [
+            "d",
+            "u",
+            "b",
+            "u",
+            "i",
+            "a",
+            "i",
+            "v",
+            "j"
+          ],
+          "extra": 4,
+          "alternates": 0
+        }
+      ],
+      "bonus": {
+        "answer": "thugs",
+        "letters": [
+          "u",
+          "h",
+          "g",
+          "i",
+          "t",
+          "h",
+          "t",
+          "h",
+          "h",
+          "t",
+          "u",
+          "x",
+          "s",
+          "g",
+          "i"
+        ],
+        "extra": 10,
+        "alternates": 12
+      }
+    },
+    {
+      "words": [
+        {
+          "answer": "swamp",
+          "letters": [
+            "s",
+            "m",
+            "a",
+            "w",
+            "p"
+          ],
+          "extra": 0,
+          "alternates": 0
+        },
+        {
+          "answer": "fence",
+          "letters": [
+            "n",
+            "f",
+            "e",
+            "e",
+            "c"
+          ],
+          "extra": 0,
+          "alternates": 0
+        },
+        {
+          "answer": "chips",
+          "letters": [
+            "p",
+            "i",
+            "s",
+            "h",
+            "c"
+          ],
+          "extra": 0,
+          "alternates": 0
+        },
+        {
+          "answer": "kills",
+          "letters": [
+            "s",
+            "k",
+            "l",
+            "i",
+            "l"
+          ],
+          "extra": 0,
+          "alternates": 1
+        },
+        {
+          "answer": "cache",
+          "letters": [
+            "a",
+            "c",
+            "h",
+            "e",
+            "c"
+          ],
+          "extra": 0,
+          "alternates": 1
+        },
+        {
+          "answer": "bombs",
+          "letters": [
+            "b",
+            "n",
+            "m",
+            "f",
+            "s",
+            "o",
+            "b"
+          ],
+          "extra": 2,
+          "alternates": 0
+        },
+        {
+          "answer": "cheat",
+          "letters": [
+            "t",
+            "j",
+            "h",
+            "c",
+            "q",
+            "e",
+            "a"
+          ],
+          "extra": 2,
+          "alternates": 3
+        },
+        {
+          "answer": "craps",
+          "letters": [
+            "s",
+            "a",
+            "v",
+            "p",
+            "v",
+            "r",
+            "c"
+          ],
+          "extra": 2,
+          "alternates": 3
+        },
+        {
+          "answer": "slots",
+          "letters": [
+            "o",
+            "v",
+            "l",
+            "v",
+            "s",
+            "s",
+            "t"
+          ],
+          "extra": 2,
+          "alternates": 1
+        },
+        {
+          "answer": "slums",
+          "letters": [
+            "l",
+            "d",
+            "m",
+            "s",
+            "q",
+            "f",
+            "s",
+            "u",
+            "s"
+          ],
+          "extra": 4,
+          "alternates": 0
+        }
+      ],
+      "bonus": {
+        "answer": "darts",
+        "letters": [
+          "t",
+          "m",
+          "d",
+          "r",
+          "s",
+          "d",
+          "s",
+          "w",
+          "d",
+          "a",
+          "d",
+          "r",
+          "r",
+          "s",
+          "s"
+        ],
+        "extra": 10,
+        "alternates": 33
+      }
+    },
+    {
+      "words": [
+        {
+          "answer": "peony",
+          "letters": [
+            "e",
+            "n",
+            "y",
+            "p",
+            "o"
+          ],
+          "extra": 0,
+          "alternates": 1
+        },
+        {
+          "answer": "clash",
+          "letters": [
+            "a",
+            "c",
+            "s",
+            "h",
+            "l"
+          ],
+          "extra": 0,
+          "alternates": 1
+        },
+        {
+          "answer": "blood",
+          "letters": [
+            "d",
+            "b",
+            "o",
+            "l",
+            "o"
+          ],
+          "extra": 0,
+          "alternates": 0
+        },
+        {
+          "answer": "spins",
+          "letters": [
+            "s",
+            "p",
+            "n",
+            "s",
+            "i"
+          ],
+          "extra": 0,
+          "alternates": 1
+        },
+        {
+          "answer": "felon",
+          "letters": [
+            "f",
+            "n",
+            "e",
+            "l",
+            "o"
+          ],
+          "extra": 0,
+          "alternates": 0
+        },
+        {
+          "answer": "shank",
+          "letters": [
+            "h",
+            "n",
+            "s",
+            "h",
+            "a",
+            "n",
+            "k"
+          ],
+          "extra": 2,
+          "alternates": 3
+        },
+        {
+          "answer": "crime",
+          "letters": [
+            "e",
+            "m",
+            "c",
+            "q",
+            "i",
+            "b",
+            "r"
+          ],
+          "extra": 2,
+          "alternates": 0
+        },
+        {
+          "answer": "happy",
+          "letters": [
+            "t",
+            "y",
+            "p",
+            "a",
+            "m",
+            "p",
+            "h"
+          ],
+          "extra": 2,
+          "alternates": 0
+        },
+        {
+          "answer": "bingo",
+          "letters": [
+            "i",
+            "n",
+            "g",
+            "o",
+            "u",
+            "i",
+            "b"
+          ],
+          "extra": 2,
+          "alternates": 1
+        },
+        {
+          "answer": "bribe",
+          "letters": [
+            "e",
+            "b",
+            "e",
+            "i",
+            "r",
+            "b",
+            "u",
+            "u",
+            "i"
+          ],
+          "extra": 4,
+          "alternates": 1
+        }
+      ],
+      "bonus": {
+        "answer": "flail",
         "letters": [
           "l",
-          "l",
-          "n",
-          "o",
-          "h",
-          "o",
-          "h",
           "f",
-          "n",
-          "o",
-          "x",
-          "n",
-          "g",
-          "r",
-          "n"
+          "l",
+          "e",
+          "l",
+          "k",
+          "e",
+          "e",
+          "l",
+          "e",
+          "i",
+          "l",
+          "a",
+          "j",
+          "f"
         ],
         "extra": 10,
         "alternates": 10
@@ -161,156 +793,472 @@
     {
       "words": [
         {
-          "answer": "ninth",
+          "answer": "brawl",
           "letters": [
-            "h",
-            "n",
-            "t",
-            "n",
-            "i"
+            "w",
+            "r",
+            "a",
+            "b",
+            "l"
           ],
           "extra": 0,
           "alternates": 0
         },
         {
-          "answer": "smell",
+          "answer": "jails",
           "letters": [
-            "e",
-            "m",
-            "l",
+            "a",
+            "i",
             "s",
-            "l"
+            "l",
+            "j"
+          ],
+          "extra": 0,
+          "alternates": 0
+        },
+        {
+          "answer": "candy",
+          "letters": [
+            "a",
+            "n",
+            "d",
+            "y",
+            "c"
           ],
           "extra": 0,
           "alternates": 1
         },
         {
-          "answer": "blind",
+          "answer": "shack",
           "letters": [
-            "b",
+            "h",
+            "c",
+            "k",
+            "s",
+            "a"
+          ],
+          "extra": 0,
+          "alternates": 1
+        },
+        {
+          "answer": "baton",
+          "letters": [
             "n",
-            "l",
-            "d",
-            "i"
+            "a",
+            "t",
+            "b",
+            "o"
           ],
           "extra": 0,
           "alternates": 0
         },
         {
-          "answer": "upset",
+          "answer": "clerk",
+          "letters": [
+            "c",
+            "l",
+            "k",
+            "n",
+            "e",
+            "r",
+            "r"
+          ],
+          "extra": 2,
+          "alternates": 0
+        },
+        {
+          "answer": "lotto",
+          "letters": [
+            "o",
+            "i",
+            "o",
+            "o",
+            "t",
+            "t",
+            "l"
+          ],
+          "extra": 2,
+          "alternates": 0
+        },
+        {
+          "answer": "deals",
           "letters": [
             "s",
-            "p",
             "e",
-            "u",
-            "t"
+            "a",
+            "l",
+            "q",
+            "d",
+            "a"
+          ],
+          "extra": 2,
+          "alternates": 8
+        },
+        {
+          "answer": "teddy",
+          "letters": [
+            "t",
+            "m",
+            "d",
+            "y",
+            "c",
+            "d",
+            "e"
+          ],
+          "extra": 2,
+          "alternates": 0
+        },
+        {
+          "answer": "goons",
+          "letters": [
+            "v",
+            "o",
+            "s",
+            "n",
+            "s",
+            "o",
+            "g",
+            "s",
+            "o"
+          ],
+          "extra": 4,
+          "alternates": 2
+        }
+      ],
+      "bonus": {
+        "answer": "tower",
+        "letters": [
+          "e",
+          "w",
+          "t",
+          "u",
+          "o",
+          "t",
+          "o",
+          "o",
+          "e",
+          "e",
+          "e",
+          "e",
+          "o",
+          "r",
+          "k"
+        ],
+        "extra": 10,
+        "alternates": 30
+      }
+    },
+    {
+      "words": [
+        {
+          "answer": "coats",
+          "letters": [
+            "t",
+            "o",
+            "c",
+            "a",
+            "s"
+          ],
+          "extra": 0,
+          "alternates": 6
+        },
+        {
+          "answer": "bonus",
+          "letters": [
+            "o",
+            "b",
+            "n",
+            "s",
+            "u"
           ],
           "extra": 0,
           "alternates": 2
         },
         {
-          "answer": "scale",
+          "answer": "shops",
           "letters": [
-            "a",
-            "l",
-            "e",
+            "h",
+            "o",
             "s",
-            "c"
+            "p",
+            "s"
           ],
           "extra": 0,
-          "alternates": 3
+          "alternates": 2
         },
         {
-          "answer": "drove",
+          "answer": "vault",
           "letters": [
-            "o",
-            "o",
+            "u",
             "v",
-            "y",
-            "d",
+            "t",
+            "a",
+            "l"
+          ],
+          "extra": 0,
+          "alternates": 0
+        },
+        {
+          "answer": "boost",
+          "letters": [
+            "t",
+            "b",
+            "o",
+            "s",
+            "o"
+          ],
+          "extra": 0,
+          "alternates": 1
+        },
+        {
+          "answer": "truce",
+          "letters": [
+            "u",
+            "u",
             "r",
-            "e"
+            "e",
+            "t",
+            "j",
+            "c"
           ],
           "extra": 2,
-          "alternates": 3
+          "alternates": 5
         },
         {
-          "answer": "bunny",
+          "answer": "spies",
           "letters": [
-            "y",
+            "g",
+            "s",
+            "s",
+            "p",
+            "i",
+            "e",
+            "g"
+          ],
+          "extra": 2,
+          "alternates": 2
+        },
+        {
+          "answer": "debts",
+          "letters": [
+            "d",
+            "e",
             "b",
-            "n",
-            "u",
-            "y",
-            "n",
-            "c"
+            "g",
+            "t",
+            "s",
+            "t"
           ],
           "extra": 2,
           "alternates": 0
         },
         {
-          "answer": "sleep",
+          "answer": "beach",
           "letters": [
             "e",
-            "s",
-            "l",
-            "e",
-            "e",
-            "p",
-            "e"
+            "x",
+            "a",
+            "h",
+            "g",
+            "c",
+            "b"
           ],
           "extra": 2,
-          "alternates": 7
+          "alternates": 0
         },
         {
-          "answer": "threw",
+          "answer": "lance",
           "letters": [
             "n",
-            "w",
-            "r",
-            "h",
+            "c",
+            "n",
+            "l",
+            "e",
+            "c",
+            "c",
+            "a",
+            "c"
+          ],
+          "extra": 4,
+          "alternates": 4
+        }
+      ],
+      "bonus": {
+        "answer": "knife",
+        "letters": [
+          "k",
+          "q",
+          "n",
+          "i",
+          "e",
+          "n",
+          "f",
+          "n",
+          "n",
+          "e",
+          "f",
+          "b",
+          "n",
+          "i",
+          "i"
+        ],
+        "extra": 10,
+        "alternates": 6
+      }
+    },
+    {
+      "words": [
+        {
+          "answer": "gangs",
+          "letters": [
+            "g",
+            "s",
+            "a",
+            "n",
+            "g"
+          ],
+          "extra": 0,
+          "alternates": 0
+        },
+        {
+          "answer": "pawns",
+          "letters": [
+            "n",
+            "a",
+            "p",
+            "s",
+            "w"
+          ],
+          "extra": 0,
+          "alternates": 1
+        },
+        {
+          "answer": "turbo",
+          "letters": [
             "t",
             "r",
-            "e"
+            "b",
+            "o",
+            "u"
+          ],
+          "extra": 0,
+          "alternates": 0
+        },
+        {
+          "answer": "scope",
+          "letters": [
+            "o",
+            "c",
+            "e",
+            "p",
+            "s"
+          ],
+          "extra": 0,
+          "alternates": 2
+        },
+        {
+          "answer": "tavor",
+          "letters": [
+            "t",
+            "o",
+            "a",
+            "r",
+            "v"
+          ],
+          "extra": 0,
+          "alternates": -1
+        },
+        {
+          "answer": "cards",
+          "letters": [
+            "d",
+            "a",
+            "x",
+            "c",
+            "s",
+            "d",
+            "r"
+          ],
+          "extra": 2,
+          "alternates": 0
+        },
+        {
+          "answer": "poker",
+          "letters": [
+            "p",
+            "o",
+            "o",
+            "r",
+            "k",
+            "e",
+            "o"
           ],
           "extra": 2,
           "alternates": 1
         },
         {
-          "answer": "queen",
+          "answer": "store",
           "letters": [
-            "n",
-            "n",
-            "c",
-            "x",
-            "q",
-            "g",
-            "u",
             "e",
-            "e"
+            "q",
+            "s",
+            "r",
+            "o",
+            "t",
+            "r"
+          ],
+          "extra": 2,
+          "alternates": 11
+        },
+        {
+          "answer": "agent",
+          "letters": [
+            "g",
+            "n",
+            "t",
+            "e",
+            "t",
+            "a",
+            "g"
+          ],
+          "extra": 2,
+          "alternates": 0
+        },
+        {
+          "answer": "pills",
+          "letters": [
+            "v",
+            "l",
+            "i",
+            "l",
+            "p",
+            "l",
+            "s",
+            "v",
+            "l"
           ],
           "extra": 4,
-          "alternates": 0
+          "alternates": 3
         }
       ],
       "bonus": {
-        "answer": "check",
+        "answer": "money",
         "letters": [
+          "o",
+          "y",
+          "o",
+          "o",
           "e",
+          "o",
           "n",
-          "c",
-          "q",
-          "k",
-          "c",
-          "h",
           "e",
           "m",
+          "m",
+          "n",
           "e",
-          "e",
-          "k",
-          "e",
-          "e",
-          "e"
+          "o",
+          "n",
+          "o"
         ],
         "extra": 10,
         "alternates": 5
@@ -319,1736 +1267,156 @@
     {
       "words": [
         {
-          "answer": "fruit",
+          "answer": "crook",
           "letters": [
-            "f",
-            "t",
-            "u",
+            "k",
             "r",
-            "i"
-          ],
-          "extra": 0,
-          "alternates": 0
-        },
-        {
-          "answer": "spite",
-          "letters": [
-            "i",
-            "s",
-            "p",
-            "t",
-            "e"
-          ],
-          "extra": 0,
-          "alternates": 3
-        },
-        {
-          "answer": "horse",
-          "letters": [
-            "e",
             "o",
-            "s",
-            "h",
-            "r"
-          ],
-          "extra": 0,
-          "alternates": 5
-        },
-        {
-          "answer": "piece",
-          "letters": [
-            "i",
             "c",
-            "e",
-            "e",
-            "p"
-          ],
-          "extra": 0,
-          "alternates": 0
-        },
-        {
-          "answer": "ultra",
-          "letters": [
-            "t",
-            "r",
-            "u",
-            "a",
-            "l"
-          ],
-          "extra": 0,
-          "alternates": 0
-        },
-        {
-          "answer": "tract",
-          "letters": [
-            "d",
-            "a",
-            "t",
-            "r",
-            "t",
-            "v",
-            "c"
-          ],
-          "extra": 2,
-          "alternates": 0
-        },
-        {
-          "answer": "troll",
-          "letters": [
-            "r",
-            "c",
-            "l",
-            "l",
-            "l",
-            "t",
             "o"
           ],
-          "extra": 2,
+          "extra": 0,
           "alternates": 0
         },
         {
-          "answer": "harry",
+          "answer": "armor",
           "letters": [
-            "y",
-            "h",
+            "o",
             "a",
-            "g",
-            "r",
-            "r",
-            "f"
-          ],
-          "extra": 2,
-          "alternates": 0
-        },
-        {
-          "answer": "derby",
-          "letters": [
-            "b",
-            "y",
-            "d",
-            "f",
-            "e",
-            "y",
-            "r"
-          ],
-          "extra": 2,
-          "alternates": 0
-        },
-        {
-          "answer": "donor",
-          "letters": [
-            "n",
-            "x",
-            "o",
-            "v",
-            "d",
-            "r",
-            "r",
-            "o",
-            "v"
-          ],
-          "extra": 4,
-          "alternates": 2
-        }
-      ],
-      "bonus": {
-        "answer": "wreck",
-        "letters": [
-          "r",
-          "w",
-          "f",
-          "c",
-          "d",
-          "v",
-          "e",
-          "d",
-          "d",
-          "m",
-          "k",
-          "g",
-          "r",
-          "h",
-          "g"
-        ],
-        "extra": 10,
-        "alternates": 3
-      }
-    },
-    {
-      "words": [
-        {
-          "answer": "urban",
-          "letters": [
-            "n",
-            "a",
-            "u",
-            "b",
-            "r"
-          ],
-          "extra": 0,
-          "alternates": 2
-        },
-        {
-          "answer": "still",
-          "letters": [
-            "i",
-            "s",
-            "t",
-            "l",
-            "l"
-          ],
-          "extra": 0,
-          "alternates": 2
-        },
-        {
-          "answer": "story",
-          "letters": [
-            "s",
-            "r",
-            "y",
-            "o",
-            "t"
-          ],
-          "extra": 0,
-          "alternates": 5
-        },
-        {
-          "answer": "charm",
-          "letters": [
-            "h",
-            "c",
             "m",
             "r",
+            "r"
+          ],
+          "extra": 0,
+          "alternates": 2
+        },
+        {
+          "answer": "pants",
+          "letters": [
+            "t",
+            "p",
+            "n",
+            "s",
             "a"
           ],
           "extra": 0,
-          "alternates": 1
+          "alternates": 0
         },
         {
-          "answer": "paper",
+          "answer": "mafia",
           "letters": [
-            "e",
-            "p",
-            "p",
-            "r",
+            "i",
+            "m",
+            "a",
+            "f",
             "a"
           ],
           "extra": 0,
-          "alternates": 1
+          "alternates": 0
         },
         {
-          "answer": "thank",
+          "answer": "stash",
           "letters": [
             "h",
-            "h",
-            "t",
-            "a",
-            "k",
-            "n",
-            "l"
-          ],
-          "extra": 2,
-          "alternates": 0
-        },
-        {
-          "answer": "retro",
-          "letters": [
-            "e",
-            "r",
-            "e",
-            "e",
-            "t",
-            "o",
-            "r"
-          ],
-          "extra": 2,
-          "alternates": 0
-        },
-        {
-          "answer": "price",
-          "letters": [
-            "r",
-            "i",
-            "j",
-            "e",
-            "q",
-            "c",
-            "p"
-          ],
-          "extra": 2,
-          "alternates": 1
-        },
-        {
-          "answer": "proof",
-          "letters": [
-            "b",
-            "r",
-            "r",
-            "p",
-            "o",
-            "o",
-            "f"
-          ],
-          "extra": 2,
-          "alternates": 0
-        },
-        {
-          "answer": "shiny",
-          "letters": [
-            "y",
-            "s",
-            "x",
-            "n",
-            "h",
-            "i",
-            "i",
-            "y",
-            "i"
-          ],
-          "extra": 4,
-          "alternates": 0
-        }
-      ],
-      "bonus": {
-        "answer": "movie",
-        "letters": [
-          "i",
-          "o",
-          "e",
-          "i",
-          "e",
-          "v",
-          "e",
-          "t",
-          "i",
-          "i",
-          "o",
-          "v",
-          "v",
-          "o",
-          "m"
-        ],
-        "extra": 10,
-        "alternates": 6
-      }
-    },
-    {
-      "words": [
-        {
-          "answer": "lobby",
-          "letters": [
-            "l",
-            "b",
-            "o",
-            "y",
-            "b"
-          ],
-          "extra": 0,
-          "alternates": 0
-        },
-        {
-          "answer": "judge",
-          "letters": [
-            "j",
-            "g",
-            "d",
-            "u",
-            "e"
-          ],
-          "extra": 0,
-          "alternates": 0
-        },
-        {
-          "answer": "speed",
-          "letters": [
-            "p",
-            "s",
-            "e",
-            "e",
-            "d"
-          ],
-          "extra": 0,
-          "alternates": 2
-        },
-        {
-          "answer": "shall",
-          "letters": [
-            "l",
-            "l",
             "s",
             "a",
-            "h"
-          ],
-          "extra": 0,
-          "alternates": 1
-        },
-        {
-          "answer": "crane",
-          "letters": [
-            "n",
-            "c",
-            "e",
-            "a",
-            "r"
-          ],
-          "extra": 0,
-          "alternates": 4
-        },
-        {
-          "answer": "topic",
-          "letters": [
-            "i",
-            "o",
-            "t",
-            "p",
-            "c",
-            "p",
-            "t"
-          ],
-          "extra": 2,
-          "alternates": 2
-        },
-        {
-          "answer": "stick",
-          "letters": [
-            "z",
-            "g",
-            "k",
-            "i",
-            "c",
-            "t",
-            "s"
-          ],
-          "extra": 2,
-          "alternates": 1
-        },
-        {
-          "answer": "begin",
-          "letters": [
-            "b",
-            "g",
-            "i",
-            "b",
-            "g",
-            "e",
-            "n"
-          ],
-          "extra": 2,
-          "alternates": 3
-        },
-        {
-          "answer": "union",
-          "letters": [
-            "u",
-            "n",
-            "l",
-            "k",
-            "o",
-            "n",
-            "i"
-          ],
-          "extra": 2,
-          "alternates": 0
-        },
-        {
-          "answer": "swept",
-          "letters": [
-            "q",
-            "t",
             "s",
-            "t",
-            "e",
-            "w",
-            "p",
-            "k",
-            "p"
-          ],
-          "extra": 4,
-          "alternates": 1
-        }
-      ],
-      "bonus": {
-        "answer": "mayor",
-        "letters": [
-          "r",
-          "o",
-          "o",
-          "r",
-          "r",
-          "r",
-          "o",
-          "a",
-          "o",
-          "c",
-          "y",
-          "a",
-          "a",
-          "m",
-          "o"
-        ],
-        "extra": 10,
-        "alternates": 19
-      }
-    },
-    {
-      "words": [
-        {
-          "answer": "mouth",
-          "letters": [
-            "u",
-            "m",
-            "t",
-            "o",
-            "h"
-          ],
-          "extra": 0,
-          "alternates": 0
-        },
-        {
-          "answer": "roast",
-          "letters": [
-            "a",
-            "t",
-            "s",
-            "o",
-            "r"
-          ],
-          "extra": 0,
-          "alternates": 5
-        },
-        {
-          "answer": "flash",
-          "letters": [
-            "l",
-            "a",
-            "f",
-            "s",
-            "h"
-          ],
-          "extra": 0,
-          "alternates": 1
-        },
-        {
-          "answer": "venue",
-          "letters": [
-            "e",
-            "u",
-            "n",
-            "e",
-            "v"
-          ],
-          "extra": 0,
-          "alternates": 0
-        },
-        {
-          "answer": "score",
-          "letters": [
-            "c",
-            "o",
-            "r",
-            "e",
-            "s"
-          ],
-          "extra": 0,
-          "alternates": 3
-        },
-        {
-          "answer": "fluid",
-          "letters": [
-            "l",
-            "i",
-            "f",
-            "u",
-            "d",
-            "u",
-            "v"
-          ],
-          "extra": 2,
-          "alternates": 0
-        },
-        {
-          "answer": "reign",
-          "letters": [
-            "q",
-            "n",
-            "e",
-            "i",
-            "r",
-            "g",
-            "r"
-          ],
-          "extra": 2,
-          "alternates": 5
-        },
-        {
-          "answer": "chief",
-          "letters": [
-            "e",
-            "i",
-            "c",
-            "j",
-            "h",
-            "o",
-            "f"
-          ],
-          "extra": 2,
-          "alternates": 1
-        },
-        {
-          "answer": "basin",
-          "letters": [
-            "i",
-            "b",
-            "a",
-            "n",
-            "b",
-            "i",
-            "s"
-          ],
-          "extra": 2,
-          "alternates": 2
-        },
-        {
-          "answer": "clean",
-          "letters": [
-            "a",
-            "e",
-            "l",
-            "a",
-            "n",
-            "a",
-            "c",
-            "a",
-            "e"
-          ],
-          "extra": 4,
-          "alternates": 5
-        }
-      ],
-      "bonus": {
-        "answer": "brown",
-        "letters": [
-          "m",
-          "k",
-          "m",
-          "v",
-          "n",
-          "n",
-          "n",
-          "w",
-          "r",
-          "d",
-          "b",
-          "v",
-          "r",
-          "r",
-          "o"
-        ],
-        "extra": 10,
-        "alternates": 4
-      }
-    },
-    {
-      "words": [
-        {
-          "answer": "ankle",
-          "letters": [
-            "l",
-            "k",
-            "a",
-            "e",
-            "n"
-          ],
-          "extra": 0,
-          "alternates": 0
-        },
-        {
-          "answer": "imply",
-          "letters": [
-            "i",
-            "y",
-            "m",
-            "p",
-            "l"
-          ],
-          "extra": 0,
-          "alternates": 0
-        },
-        {
-          "answer": "robot",
-          "letters": [
-            "t",
-            "b",
-            "o",
-            "o",
-            "r"
-          ],
-          "extra": 0,
-          "alternates": 0
-        },
-        {
-          "answer": "valid",
-          "letters": [
-            "i",
-            "l",
-            "v",
-            "a",
-            "d"
-          ],
-          "extra": 0,
-          "alternates": 0
-        },
-        {
-          "answer": "peach",
-          "letters": [
-            "e",
-            "h",
-            "p",
-            "a",
-            "c"
-          ],
-          "extra": 0,
-          "alternates": 2
-        },
-        {
-          "answer": "rival",
-          "letters": [
-            "v",
-            "a",
-            "i",
-            "r",
-            "r",
-            "r",
-            "l"
-          ],
-          "extra": 2,
-          "alternates": 1
-        },
-        {
-          "answer": "thick",
-          "letters": [
-            "z",
-            "i",
-            "k",
-            "h",
-            "t",
-            "c",
-            "v"
-          ],
-          "extra": 2,
-          "alternates": 0
-        },
-        {
-          "answer": "atlas",
-          "letters": [
-            "a",
-            "s",
-            "z",
-            "t",
-            "l",
-            "a",
-            "t"
-          ],
-          "extra": 2,
-          "alternates": 2
-        },
-        {
-          "answer": "crazy",
-          "letters": [
-            "x",
-            "j",
-            "r",
-            "z",
-            "a",
-            "c",
-            "y"
-          ],
-          "extra": 2,
-          "alternates": 0
-        },
-        {
-          "answer": "blunt",
-          "letters": [
-            "n",
-            "t",
-            "b",
-            "n",
-            "t",
-            "l",
-            "h",
-            "t",
-            "u"
-          ],
-          "extra": 4,
-          "alternates": 0
-        }
-      ],
-      "bonus": {
-        "answer": "yield",
-        "letters": [
-          "a",
-          "a",
-          "y",
-          "e",
-          "i",
-          "e",
-          "y",
-          "a",
-          "a",
-          "e",
-          "d",
-          "l",
-          "e",
-          "e",
-          "e"
-        ],
-        "extra": 10,
-        "alternates": 13
-      }
-    },
-    {
-      "words": [
-        {
-          "answer": "stain",
-          "letters": [
-            "n",
-            "t",
-            "s",
-            "a",
-            "i"
-          ],
-          "extra": 0,
-          "alternates": 7
-        },
-        {
-          "answer": "later",
-          "letters": [
-            "e",
-            "r",
-            "l",
-            "a",
             "t"
           ],
           "extra": 0,
-          "alternates": 5
-        },
-        {
-          "answer": "index",
-          "letters": [
-            "e",
-            "n",
-            "d",
-            "i",
-            "x"
-          ],
-          "extra": 0,
-          "alternates": 1
-        },
-        {
-          "answer": "trash",
-          "letters": [
-            "t",
-            "h",
-            "a",
-            "s",
-            "r"
-          ],
-          "extra": 0,
-          "alternates": 5
-        },
-        {
-          "answer": "prime",
-          "letters": [
-            "m",
-            "i",
-            "r",
-            "e",
-            "p"
-          ],
-          "extra": 0,
           "alternates": 0
         },
         {
-          "answer": "ounce",
-          "letters": [
-            "e",
-            "e",
-            "u",
-            "c",
-            "u",
-            "o",
-            "n"
-          ],
-          "extra": 2,
-          "alternates": 0
-        },
-        {
-          "answer": "grief",
-          "letters": [
-            "g",
-            "g",
-            "i",
-            "f",
-            "e",
-            "g",
-            "r"
-          ],
-          "extra": 2,
-          "alternates": 0
-        },
-        {
-          "answer": "goose",
-          "letters": [
-            "e",
-            "i",
-            "g",
-            "o",
-            "s",
-            "o",
-            "o"
-          ],
-          "extra": 2,
-          "alternates": 0
-        },
-        {
-          "answer": "lemon",
-          "letters": [
-            "o",
-            "l",
-            "n",
-            "m",
-            "o",
-            "k",
-            "e"
-          ],
-          "extra": 2,
-          "alternates": 1
-        },
-        {
-          "answer": "scene",
-          "letters": [
-            "c",
-            "e",
-            "j",
-            "n",
-            "c",
-            "s",
-            "e",
-            "e",
-            "e"
-          ],
-          "extra": 4,
-          "alternates": 2
-        }
-      ],
-      "bonus": {
-        "answer": "clock",
-        "letters": [
-          "c",
-          "t",
-          "t",
-          "t",
-          "f",
-          "t",
-          "k",
-          "l",
-          "t",
-          "g",
-          "g",
-          "l",
-          "o",
-          "t",
-          "c"
-        ],
-        "extra": 10,
-        "alternates": 1
-      }
-    },
-    {
-      "words": [
-        {
-          "answer": "bully",
-          "letters": [
-            "y",
-            "u",
-            "l",
-            "l",
-            "b"
-          ],
-          "extra": 0,
-          "alternates": 0
-        },
-        {
-          "answer": "shady",
-          "letters": [
-            "y",
-            "a",
-            "h",
-            "d",
-            "s"
-          ],
-          "extra": 0,
-          "alternates": 1
-        },
-        {
-          "answer": "witch",
+          "answer": "merit",
           "letters": [
             "i",
-            "h",
-            "w",
-            "t",
-            "c"
-          ],
-          "extra": 0,
-          "alternates": 0
-        },
-        {
-          "answer": "patch",
-          "letters": [
-            "t",
-            "p",
-            "a",
-            "c",
-            "h"
-          ],
-          "extra": 0,
-          "alternates": 1
-        },
-        {
-          "answer": "essay",
-          "letters": [
-            "s",
-            "y",
-            "a",
-            "s",
-            "e"
-          ],
-          "extra": 0,
-          "alternates": 1
-        },
-        {
-          "answer": "depot",
-          "letters": [
-            "o",
-            "q",
-            "d",
+            "i",
             "e",
-            "p",
-            "f",
-            "t"
-          ],
-          "extra": 2,
-          "alternates": 3
-        },
-        {
-          "answer": "first",
-          "letters": [
-            "s",
             "i",
             "t",
-            "f",
-            "i",
             "r",
-            "i"
-          ],
-          "extra": 2,
-          "alternates": 3
-        },
-        {
-          "answer": "serum",
-          "letters": [
-            "r",
-            "w",
-            "y",
-            "e",
-            "m",
-            "s",
-            "u"
-          ],
-          "extra": 2,
-          "alternates": 3
-        },
-        {
-          "answer": "moody",
-          "letters": [
-            "d",
-            "m",
-            "o",
-            "m",
-            "v",
-            "o",
-            "y"
-          ],
-          "extra": 2,
-          "alternates": 1
-        },
-        {
-          "answer": "badge",
-          "letters": [
-            "e",
-            "b",
-            "d",
-            "q",
-            "e",
-            "e",
-            "e",
-            "g",
-            "a"
-          ],
-          "extra": 4,
-          "alternates": 2
-        }
-      ],
-      "bonus": {
-        "answer": "canon",
-        "letters": [
-          "n",
-          "n",
-          "a",
-          "o",
-          "n",
-          "a",
-          "o",
-          "q",
-          "i",
-          "f",
-          "a",
-          "n",
-          "a",
-          "c",
-          "o"
-        ],
-        "extra": 10,
-        "alternates": 12
-      }
-    },
-    {
-      "words": [
-        {
-          "answer": "bloom",
-          "letters": [
-            "l",
-            "b",
-            "o",
-            "o",
-            "m"
-          ],
-          "extra": 0,
-          "alternates": 0
-        },
-        {
-          "answer": "under",
-          "letters": [
-            "d",
-            "n",
-            "r",
-            "u",
-            "e"
-          ],
-          "extra": 0,
-          "alternates": 4
-        },
-        {
-          "answer": "arrow",
-          "letters": [
-            "a",
-            "r",
-            "o",
-            "r",
-            "w"
-          ],
-          "extra": 0,
-          "alternates": 0
-        },
-        {
-          "answer": "reset",
-          "letters": [
-            "r",
-            "e",
-            "t",
-            "s",
-            "e"
-          ],
-          "extra": 0,
-          "alternates": 8
-        },
-        {
-          "answer": "crash",
-          "letters": [
-            "h",
-            "s",
-            "a",
-            "c",
-            "r"
-          ],
-          "extra": 0,
-          "alternates": 1
-        },
-        {
-          "answer": "hatch",
-          "letters": [
-            "c",
-            "d",
-            "t",
-            "a",
-            "d",
-            "h",
-            "h"
-          ],
-          "extra": 2,
-          "alternates": 0
-        },
-        {
-          "answer": "smile",
-          "letters": [
-            "i",
-            "l",
-            "e",
-            "i",
-            "s",
-            "i",
             "m"
           ],
           "extra": 2,
-          "alternates": 3
-        },
-        {
-          "answer": "corps",
-          "letters": [
-            "s",
-            "x",
-            "p",
-            "r",
-            "c",
-            "v",
-            "o"
-          ],
-          "extra": 2,
-          "alternates": 1
-        },
-        {
-          "answer": "kitty",
-          "letters": [
-            "y",
-            "e",
-            "t",
-            "t",
-            "k",
-            "i",
-            "m"
-          ],
-          "extra": 2,
-          "alternates": 0
-        },
-        {
-          "answer": "lunar",
-          "letters": [
-            "l",
-            "n",
-            "u",
-            "l",
-            "r",
-            "l",
-            "a",
-            "u",
-            "l"
-          ],
-          "extra": 4,
-          "alternates": 3
-        }
-      ],
-      "bonus": {
-        "answer": "crown",
-        "letters": [
-          "m",
-          "o",
-          "r",
-          "r",
-          "w",
-          "c",
-          "x",
-          "o",
-          "c",
-          "n",
-          "r",
-          "c",
-          "m",
-          "r",
-          "o"
-        ],
-        "extra": 10,
-        "alternates": 6
-      }
-    },
-    {
-      "words": [
-        {
-          "answer": "shore",
-          "letters": [
-            "e",
-            "s",
-            "r",
-            "o",
-            "h"
-          ],
-          "extra": 0,
-          "alternates": 5
-        },
-        {
-          "answer": "dried",
-          "letters": [
-            "d",
-            "d",
-            "r",
-            "i",
-            "e"
-          ],
-          "extra": 0,
-          "alternates": 1
-        },
-        {
-          "answer": "ashes",
-          "letters": [
-            "s",
-            "e",
-            "a",
-            "s",
-            "h"
-          ],
-          "extra": 0,
-          "alternates": 1
-        },
-        {
-          "answer": "coral",
-          "letters": [
-            "r",
-            "a",
-            "o",
-            "l",
-            "c"
-          ],
-          "extra": 0,
-          "alternates": 2
-        },
-        {
-          "answer": "minus",
-          "letters": [
-            "u",
-            "s",
-            "i",
-            "m",
-            "n"
-          ],
-          "extra": 0,
-          "alternates": 1
-        },
-        {
-          "answer": "slice",
-          "letters": [
-            "q",
-            "c",
-            "i",
-            "c",
-            "l",
-            "s",
-            "e"
-          ],
-          "extra": 2,
-          "alternates": 3
-        },
-        {
-          "answer": "pitch",
-          "letters": [
-            "i",
-            "u",
-            "c",
-            "t",
-            "h",
-            "p",
-            "v"
-          ],
-          "extra": 2,
-          "alternates": 0
-        },
-        {
-          "answer": "grind",
-          "letters": [
-            "t",
-            "n",
-            "q",
-            "d",
-            "r",
-            "g",
-            "i"
-          ],
-          "extra": 2,
-          "alternates": 0
-        },
-        {
-          "answer": "prove",
-          "letters": [
-            "p",
-            "v",
-            "v",
-            "e",
-            "o",
-            "r",
-            "v"
-          ],
-          "extra": 2,
-          "alternates": 0
-        },
-        {
-          "answer": "prize",
-          "letters": [
-            "z",
-            "e",
-            "z",
-            "p",
-            "i",
-            "e",
-            "r",
-            "e",
-            "i"
-          ],
-          "extra": 4,
-          "alternates": 2
-        }
-      ],
-      "bonus": {
-        "answer": "flour",
-        "letters": [
-          "u",
-          "f",
-          "f",
-          "r",
-          "o",
-          "r",
-          "x",
-          "i",
-          "r",
-          "y",
-          "y",
-          "i",
-          "r",
-          "l",
-          "r"
-        ],
-        "extra": 10,
-        "alternates": 12
-      }
-    },
-    {
-      "words": [
-        {
-          "answer": "teach",
-          "letters": [
-            "t",
-            "a",
-            "c",
-            "h",
-            "e"
-          ],
-          "extra": 0,
-          "alternates": 3
-        },
-        {
-          "answer": "blink",
-          "letters": [
-            "b",
-            "k",
-            "i",
-            "l",
-            "n"
-          ],
-          "extra": 0,
-          "alternates": 0
-        },
-        {
-          "answer": "bread",
-          "letters": [
-            "r",
-            "d",
-            "a",
-            "e",
-            "b"
-          ],
-          "extra": 0,
-          "alternates": 5
-        },
-        {
-          "answer": "skies",
-          "letters": [
-            "k",
-            "s",
-            "s",
-            "e",
-            "i"
-          ],
-          "extra": 0,
-          "alternates": 1
-        },
-        {
-          "answer": "crawl",
-          "letters": [
-            "a",
-            "w",
-            "l",
-            "r",
-            "c"
-          ],
-          "extra": 0,
-          "alternates": 0
-        },
-        {
-          "answer": "daily",
-          "letters": [
-            "a",
-            "l",
-            "i",
-            "z",
-            "y",
-            "d",
-            "w"
-          ],
-          "extra": 2,
-          "alternates": 0
-        },
-        {
-          "answer": "tribe",
-          "letters": [
-            "t",
-            "i",
-            "b",
-            "i",
-            "e",
-            "r",
-            "i"
-          ],
-          "extra": 2,
-          "alternates": 2
-        },
-        {
-          "answer": "probe",
-          "letters": [
-            "j",
-            "o",
-            "r",
-            "o",
-            "p",
-            "b",
-            "e"
-          ],
-          "extra": 2,
-          "alternates": 1
-        },
-        {
-          "answer": "shout",
-          "letters": [
-            "u",
-            "u",
-            "s",
-            "o",
-            "t",
-            "v",
-            "h"
-          ],
-          "extra": 2,
-          "alternates": 3
-        },
-        {
-          "answer": "sunny",
-          "letters": [
-            "n",
-            "n",
-            "s",
-            "v",
-            "q",
-            "q",
-            "y",
-            "z",
-            "u"
-          ],
-          "extra": 4,
-          "alternates": 0
-        }
-      ],
-      "bonus": {
-        "answer": "plain",
-        "letters": [
-          "i",
-          "a",
-          "n",
-          "d",
-          "i",
-          "l",
-          "i",
-          "d",
-          "d",
-          "p",
-          "n",
-          "p",
-          "p",
-          "d",
-          "i"
-        ],
-        "extra": 10,
-        "alternates": 14
-      }
-    },
-    {
-      "words": [
-        {
-          "answer": "faith",
-          "letters": [
-            "f",
-            "t",
-            "i",
-            "h",
-            "a"
-          ],
-          "extra": 0,
-          "alternates": 0
-        },
-        {
-          "answer": "heart",
-          "letters": [
-            "t",
-            "r",
-            "e",
-            "a",
-            "h"
-          ],
-          "extra": 0,
           "alternates": 4
         },
         {
-          "answer": "float",
+          "answer": "villa",
           "letters": [
-            "t",
-            "o",
-            "f",
             "l",
-            "a"
+            "l",
+            "i",
+            "v",
+            "l",
+            "a",
+            "v"
           ],
-          "extra": 0,
-          "alternates": 2
+          "extra": 2,
+          "alternates": 0
         },
         {
-          "answer": "brief",
+          "answer": "peace",
           "letters": [
-            "i",
+            "e",
+            "m",
+            "p",
+            "a",
+            "c",
+            "w",
+            "e"
+          ],
+          "extra": 2,
+          "alternates": 0
+        },
+        {
+          "answer": "cells",
+          "letters": [
+            "l",
             "e",
             "r",
-            "f",
-            "b"
+            "l",
+            "c",
+            "l",
+            "s"
           ],
-          "extra": 0,
-          "alternates": 2
+          "extra": 2,
+          "alternates": 0
         },
         {
-          "answer": "swift",
+          "answer": "sheep",
           "letters": [
-            "f",
-            "i",
             "s",
-            "w",
-            "t"
-          ],
-          "extra": 0,
-          "alternates": 0
-        },
-        {
-          "answer": "twice",
-          "letters": [
-            "g",
+            "p",
             "e",
-            "t",
-            "c",
-            "w",
-            "e",
-            "i"
-          ],
-          "extra": 2,
-          "alternates": 0
-        },
-        {
-          "answer": "field",
-          "letters": [
-            "l",
-            "e",
-            "d",
             "i",
-            "f",
-            "i",
-            "h"
-          ],
-          "extra": 2,
-          "alternates": 3
-        },
-        {
-          "answer": "cable",
-          "letters": [
+            "h",
             "e",
-            "a",
-            "l",
-            "c",
-            "u",
-            "w",
-            "b"
-          ],
-          "extra": 2,
-          "alternates": 0
-        },
-        {
-          "answer": "badly",
-          "letters": [
-            "b",
-            "y",
-            "y",
-            "d",
-            "a",
-            "l",
-            "y"
-          ],
-          "extra": 2,
-          "alternates": 2
-        },
-        {
-          "answer": "cliff",
-          "letters": [
-            "f",
-            "l",
-            "n",
-            "f",
-            "v",
-            "f",
-            "c",
-            "i",
-            "r"
+            "e",
+            "h",
+            "e"
           ],
           "extra": 4,
-          "alternates": 0
+          "alternates": 3
         }
       ],
       "bonus": {
-        "answer": "radio",
+        "answer": "rents",
         "letters": [
-          "a",
-          "a",
-          "h",
-          "d",
-          "o",
-          "d",
-          "o",
+          "t",
+          "c",
+          "s",
+          "n",
+          "c",
           "r",
-          "o",
-          "h",
-          "a",
-          "q",
-          "p",
-          "i",
-          "i"
+          "r",
+          "n",
+          "e",
+          "r",
+          "s",
+          "t",
+          "r",
+          "n",
+          "t"
         ],
         "extra": 10,
         "alternates": 24
@@ -2057,1265 +1425,1897 @@
     {
       "words": [
         {
-          "answer": "nerve",
+          "answer": "arson",
           "letters": [
+            "a",
             "r",
             "n",
-            "v",
-            "e",
-            "e"
+            "o",
+            "s"
           ],
           "extra": 0,
           "alternates": 2
         },
         {
-          "answer": "frame",
+          "answer": "smoke",
           "letters": [
-            "r",
+            "e",
             "m",
+            "s",
+            "o",
+            "k"
+          ],
+          "extra": 0,
+          "alternates": 1
+        },
+        {
+          "answer": "steal",
+          "letters": [
+            "l",
             "e",
             "a",
+            "s",
+            "t"
+          ],
+          "extra": 0,
+          "alternates": 11
+        },
+        {
+          "answer": "funds",
+          "letters": [
+            "s",
+            "n",
+            "d",
+            "u",
             "f"
           ],
           "extra": 0,
           "alternates": 0
         },
         {
-          "answer": "drawn",
+          "answer": "guard",
           "letters": [
+            "r",
+            "u",
             "a",
             "d",
-            "n",
-            "r",
-            "w"
-          ],
-          "extra": 0,
-          "alternates": 0
-        },
-        {
-          "answer": "spray",
-          "letters": [
-            "y",
-            "a",
-            "p",
-            "s",
-            "r"
-          ],
-          "extra": 0,
-          "alternates": 2
-        },
-        {
-          "answer": "cheek",
-          "letters": [
-            "h",
-            "e",
-            "e",
-            "c",
-            "k"
-          ],
-          "extra": 0,
-          "alternates": 1
-        },
-        {
-          "answer": "demon",
-          "letters": [
-            "m",
-            "q",
-            "e",
-            "d",
-            "n",
-            "o",
-            "x"
-          ],
-          "extra": 2,
-          "alternates": 1
-        },
-        {
-          "answer": "slope",
-          "letters": [
-            "p",
-            "e",
-            "p",
-            "o",
-            "s",
-            "q",
-            "l"
-          ],
-          "extra": 2,
-          "alternates": 8
-        },
-        {
-          "answer": "ready",
-          "letters": [
-            "r",
-            "a",
-            "d",
-            "a",
-            "e",
-            "a",
-            "y"
-          ],
-          "extra": 2,
-          "alternates": 5
-        },
-        {
-          "answer": "sneak",
-          "letters": [
-            "a",
-            "s",
-            "n",
-            "n",
-            "k",
-            "e",
-            "n"
-          ],
-          "extra": 2,
-          "alternates": 4
-        },
-        {
-          "answer": "shock",
-          "letters": [
-            "v",
-            "s",
-            "d",
-            "o",
-            "k",
-            "c",
-            "h",
-            "x",
-            "x"
-          ],
-          "extra": 4,
-          "alternates": 2
-        }
-      ],
-      "bonus": {
-        "answer": "stone",
-        "letters": [
-          "o",
-          "s",
-          "z",
-          "q",
-          "t",
-          "n",
-          "e",
-          "n",
-          "t",
-          "e",
-          "e",
-          "e",
-          "s",
-          "e",
-          "n"
-        ],
-        "extra": 10,
-        "alternates": 51
-      }
-    },
-    {
-      "words": [
-        {
-          "answer": "cabin",
-          "letters": [
-            "c",
-            "n",
-            "a",
-            "i",
-            "b"
-          ],
-          "extra": 0,
-          "alternates": 0
-        },
-        {
-          "answer": "catch",
-          "letters": [
-            "a",
-            "c",
-            "t",
-            "c",
-            "h"
-          ],
-          "extra": 0,
-          "alternates": 0
-        },
-        {
-          "answer": "start",
-          "letters": [
-            "s",
-            "t",
-            "t",
-            "a",
-            "r"
-          ],
-          "extra": 0,
-          "alternates": 2
-        },
-        {
-          "answer": "heavy",
-          "letters": [
-            "e",
-            "v",
-            "y",
-            "h",
-            "a"
-          ],
-          "extra": 0,
-          "alternates": 0
-        },
-        {
-          "answer": "sheep",
-          "letters": [
-            "p",
-            "h",
-            "s",
-            "e",
-            "e"
-          ],
-          "extra": 0,
-          "alternates": 1
-        },
-        {
-          "answer": "widow",
-          "letters": [
-            "i",
-            "t",
-            "w",
-            "d",
-            "w",
-            "o",
-            "d"
-          ],
-          "extra": 2,
-          "alternates": 0
-        },
-        {
-          "answer": "torch",
-          "letters": [
-            "t",
-            "h",
-            "r",
-            "o",
-            "v",
-            "g",
-            "c"
-          ],
-          "extra": 2,
-          "alternates": 1
-        },
-        {
-          "answer": "onset",
-          "letters": [
-            "t",
-            "o",
-            "q",
-            "n",
-            "s",
-            "t",
-            "e"
-          ],
-          "extra": 2,
-          "alternates": 9
-        },
-        {
-          "answer": "fatal",
-          "letters": [
-            "l",
-            "a",
-            "f",
-            "t",
-            "l",
-            "a",
-            "t"
-          ],
-          "extra": 2,
-          "alternates": 0
-        },
-        {
-          "answer": "short",
-          "letters": [
-            "h",
-            "r",
-            "h",
-            "t",
-            "r",
-            "v",
-            "o",
-            "v",
-            "s"
-          ],
-          "extra": 4,
-          "alternates": 3
-        }
-      ],
-      "bonus": {
-        "answer": "spark",
-        "letters": [
-          "t",
-          "q",
-          "r",
-          "s",
-          "k",
-          "a",
-          "d",
-          "t",
-          "r",
-          "t",
-          "p",
-          "d",
-          "q",
-          "p",
-          "t"
-        ],
-        "extra": 10,
-        "alternates": 35
-      }
-    },
-    {
-      "words": [
-        {
-          "answer": "safer",
-          "letters": [
-            "f",
-            "a",
-            "s",
-            "e",
-            "r"
-          ],
-          "extra": 0,
-          "alternates": 3
-        },
-        {
-          "answer": "agree",
-          "letters": [
-            "e",
-            "e",
-            "a",
-            "r",
             "g"
           ],
           "extra": 0,
-          "alternates": 4
+          "alternates": 0
         },
         {
-          "answer": "about",
+          "answer": "thief",
+          "letters": [
+            "t",
+            "o",
+            "i",
+            "f",
+            "h",
+            "e",
+            "v"
+          ],
+          "extra": 2,
+          "alternates": 0
+        },
+        {
+          "answer": "opium",
+          "letters": [
+            "i",
+            "i",
+            "i",
+            "m",
+            "o",
+            "u",
+            "p"
+          ],
+          "extra": 2,
+          "alternates": 0
+        },
+        {
+          "answer": "ranch",
+          "letters": [
+            "h",
+            "c",
+            "x",
+            "r",
+            "n",
+            "a",
+            "v"
+          ],
+          "extra": 2,
+          "alternates": 0
+        },
+        {
+          "answer": "taser",
+          "letters": [
+            "a",
+            "s",
+            "a",
+            "e",
+            "r",
+            "t",
+            "q"
+          ],
+          "extra": 2,
+          "alternates": 18
+        },
+        {
+          "answer": "lucky",
+          "letters": [
+            "v",
+            "y",
+            "c",
+            "l",
+            "c",
+            "k",
+            "q",
+            "u",
+            "u"
+          ],
+          "extra": 4,
+          "alternates": 1
+        }
+      ],
+      "bonus": {
+        "answer": "busts",
+        "letters": [
+          "s",
+          "s",
+          "g",
+          "b",
+          "t",
+          "t",
+          "g",
+          "p",
+          "v",
+          "p",
+          "d",
+          "d",
+          "s",
+          "u",
+          "t"
+        ],
+        "extra": 10,
+        "alternates": 10
+      }
+    },
+    {
+      "words": [
+        {
+          "answer": "slugs",
           "letters": [
             "u",
-            "b",
-            "o",
-            "t",
-            "a"
+            "g",
+            "s",
+            "s",
+            "l"
           ],
           "extra": 0,
           "alternates": 0
         },
         {
-          "answer": "cease",
+          "answer": "banks",
           "letters": [
-            "s",
-            "c",
-            "e",
-            "e",
-            "a"
+            "n",
+            "b",
+            "a",
+            "k",
+            "s"
           ],
           "extra": 0,
           "alternates": 1
         },
         {
-          "answer": "handy",
+          "answer": "drugs",
           "letters": [
-            "y",
-            "h",
-            "n",
-            "a",
+            "s",
+            "u",
+            "g",
+            "r",
             "d"
           ],
           "extra": 0,
           "alternates": 0
         },
         {
-          "answer": "blade",
+          "answer": "clips",
           "letters": [
-            "a",
-            "q",
-            "f",
+            "p",
             "l",
-            "e",
-            "b",
-            "d"
+            "c",
+            "s",
+            "i"
           ],
-          "extra": 2,
-          "alternates": 3
+          "extra": 0,
+          "alternates": 0
         },
         {
-          "answer": "seize",
+          "answer": "japan",
           "letters": [
-            "i",
+            "n",
+            "p",
+            "a",
+            "j",
+            "a"
+          ],
+          "extra": 0,
+          "alternates": 0
+        },
+        {
+          "answer": "stake",
+          "letters": [
+            "t",
+            "a",
+            "q",
+            "a",
+            "k",
             "e",
-            "e",
-            "z",
-            "s",
-            "e",
+            "s"
+          ],
+          "extra": 2,
+          "alternates": 7
+        },
+        {
+          "answer": "rehab",
+          "letters": [
+            "a",
+            "b",
+            "r",
+            "h",
+            "q",
+            "h",
             "e"
           ],
           "extra": 2,
           "alternates": 0
         },
         {
-          "answer": "break",
+          "answer": "mines",
           "letters": [
-            "r",
-            "a",
-            "k",
-            "b",
-            "e",
-            "k",
-            "k"
-          ],
-          "extra": 2,
-          "alternates": 3
-        },
-        {
-          "answer": "water",
-          "letters": [
-            "z",
-            "e",
-            "q",
-            "r",
-            "t",
-            "w",
-            "a"
-          ],
-          "extra": 2,
-          "alternates": 3
-        },
-        {
-          "answer": "honey",
-          "letters": [
-            "e",
-            "y",
-            "e",
             "n",
+            "s",
+            "m",
+            "e",
+            "m",
+            "q",
+            "i"
+          ],
+          "extra": 2,
+          "alternates": 3
+        },
+        {
+          "answer": "sword",
+          "letters": [
+            "w",
+            "w",
+            "r",
+            "z",
+            "d",
             "o",
-            "e",
+            "s"
+          ],
+          "extra": 2,
+          "alternates": 2
+        },
+        {
+          "answer": "rival",
+          "letters": [
+            "r",
             "i",
-            "e",
-            "h"
+            "r",
+            "i",
+            "a",
+            "i",
+            "z",
+            "v",
+            "l"
           ],
           "extra": 4,
-          "alternates": 0
+          "alternates": 2
         }
       ],
       "bonus": {
-        "answer": "false",
+        "answer": "spear",
         "letters": [
+          "p",
           "x",
-          "a",
-          "e",
           "e",
           "a",
-          "f",
-          "e",
           "a",
-          "i",
+          "n",
+          "n",
+          "s",
+          "r",
+          "x",
+          "n",
+          "z",
+          "n",
+          "a",
+          "s"
+        ],
+        "extra": 10,
+        "alternates": 85
+      }
+    },
+    {
+      "words": [
+        {
+          "answer": "judge",
+          "letters": [
+            "e",
+            "u",
+            "g",
+            "j",
+            "d"
+          ],
+          "extra": 0,
+          "alternates": 0
+        },
+        {
+          "answer": "lease",
+          "letters": [
+            "e",
+            "l",
+            "a",
+            "e",
+            "s"
+          ],
+          "extra": 0,
+          "alternates": 3
+        },
+        {
+          "answer": "rifle",
+          "letters": [
+            "f",
+            "l",
+            "i",
+            "e",
+            "r"
+          ],
+          "extra": 0,
+          "alternates": 3
+        },
+        {
+          "answer": "glock",
+          "letters": [
+            "k",
+            "c",
+            "o",
+            "g",
+            "l"
+          ],
+          "extra": 0,
+          "alternates": -1
+        },
+        {
+          "answer": "ranks",
+          "letters": [
+            "a",
+            "n",
+            "k",
+            "s",
+            "r"
+          ],
+          "extra": 0,
+          "alternates": 6
+        },
+        {
+          "answer": "boots",
+          "letters": [
+            "o",
+            "b",
+            "b",
+            "s",
+            "o",
+            "x",
+            "t"
+          ],
+          "extra": 2,
+          "alternates": 1
+        },
+        {
+          "answer": "fight",
+          "letters": [
+            "t",
+            "i",
+            "j",
+            "h",
+            "g",
+            "u",
+            "f"
+          ],
+          "extra": 2,
+          "alternates": 0
+        },
+        {
+          "answer": "sling",
+          "letters": [
+            "n",
+            "n",
+            "l",
+            "x",
+            "i",
+            "s",
+            "g"
+          ],
+          "extra": 2,
+          "alternates": 2
+        },
+        {
+          "answer": "ceibo",
+          "letters": [
+            "i",
+            "i",
+            "e",
+            "b",
+            "c",
+            "b",
+            "o"
+          ],
+          "extra": 2,
+          "alternates": -1
+        },
+        {
+          "answer": "wager",
+          "letters": [
+            "a",
+            "a",
+            "r",
+            "a",
+            "o",
+            "w",
+            "e",
+            "x",
+            "g"
+          ],
+          "extra": 4,
+          "alternates": 4
+        }
+      ],
+      "bonus": {
+        "answer": "speed",
+        "letters": [
+          "q",
+          "e",
+          "c",
+          "p",
+          "e",
+          "p",
+          "d",
+          "e",
+          "c",
           "e",
           "e",
-          "l",
-          "o",
+          "t",
+          "e",
           "s",
           "e"
         ],
         "extra": 10,
-        "alternates": 53
+        "alternates": 14
       }
     },
     {
       "words": [
         {
-          "answer": "niche",
+          "answer": "yacht",
           "letters": [
             "c",
+            "y",
+            "a",
             "h",
-            "e",
-            "n",
-            "i"
+            "t"
           ],
           "extra": 0,
-          "alternates": 1
+          "alternates": 0
         },
         {
-          "answer": "slack",
+          "answer": "cargo",
           "letters": [
-            "s",
-            "l",
+            "g",
+            "o",
+            "r",
             "c",
+            "a"
+          ],
+          "extra": 0,
+          "alternates": 0
+        },
+        {
+          "answer": "raids",
+          "letters": [
+            "d",
+            "i",
             "a",
-            "k"
+            "s",
+            "r"
           ],
           "extra": 0,
           "alternates": 2
         },
         {
-          "answer": "click",
+          "answer": "scams",
           "letters": [
-            "k",
-            "i",
-            "c",
-            "l",
-            "c"
-          ],
-          "extra": 0,
-          "alternates": 0
-        },
-        {
-          "answer": "upper",
-          "letters": [
-            "u",
-            "p",
-            "r",
-            "e",
-            "p"
-          ],
-          "extra": 0,
-          "alternates": 0
-        },
-        {
-          "answer": "juice",
-          "letters": [
-            "c",
-            "e",
-            "u",
-            "i",
-            "j"
-          ],
-          "extra": 0,
-          "alternates": 0
-        },
-        {
-          "answer": "spent",
-          "letters": [
-            "n",
-            "t",
-            "p",
             "s",
-            "n",
-            "e",
-            "n"
-          ],
-          "extra": 2,
-          "alternates": 1
-        },
-        {
-          "answer": "smash",
-          "letters": [
+            "c",
             "m",
             "s",
+            "a"
+          ],
+          "extra": 0,
+          "alternates": 0
+        },
+        {
+          "answer": "honor",
+          "letters": [
+            "o",
+            "r",
             "h",
-            "b",
+            "o",
+            "n"
+          ],
+          "extra": 0,
+          "alternates": 0
+        },
+        {
+          "answer": "loans",
+          "letters": [
+            "s",
+            "l",
+            "n",
+            "n",
+            "o",
+            "n",
+            "a"
+          ],
+          "extra": 2,
+          "alternates": 4
+        },
+        {
+          "answer": "masks",
+          "letters": [
+            "s",
+            "n",
             "a",
-            "v",
+            "m",
+            "k",
+            "k",
             "s"
           ],
           "extra": 2,
-          "alternates": 1
-        },
-        {
-          "answer": "paint",
-          "letters": [
-            "t",
-            "p",
-            "n",
-            "b",
-            "a",
-            "i",
-            "x"
-          ],
-          "extra": 2,
-          "alternates": 3
-        },
-        {
-          "answer": "curry",
-          "letters": [
-            "u",
-            "r",
-            "r",
-            "t",
-            "y",
-            "c",
-            "r"
-          ],
-          "extra": 2,
           "alternates": 0
         },
         {
-          "answer": "stove",
+          "answer": "badge",
           "letters": [
-            "f",
-            "o",
-            "t",
-            "v",
             "e",
-            "o",
-            "o",
-            "s",
-            "o"
-          ],
-          "extra": 4,
-          "alternates": 3
-        }
-      ],
-      "bonus": {
-        "answer": "shift",
-        "letters": [
-          "f",
-          "q",
-          "s",
-          "t",
-          "n",
-          "s",
-          "p",
-          "d",
-          "n",
-          "i",
-          "s",
-          "h",
-          "q",
-          "d",
-          "s"
-        ],
-        "extra": 10,
-        "alternates": 26
-      }
-    },
-    {
-      "words": [
-        {
-          "answer": "sixth",
-          "letters": [
-            "s",
-            "t",
-            "i",
-            "x",
-            "h"
-          ],
-          "extra": 0,
-          "alternates": 0
-        },
-        {
-          "answer": "trunk",
-          "letters": [
-            "u",
-            "t",
-            "k",
-            "n",
-            "r"
-          ],
-          "extra": 0,
-          "alternates": 0
-        },
-        {
-          "answer": "fairy",
-          "letters": [
-            "r",
-            "y",
+            "b",
+            "d",
+            "e",
+            "g",
             "a",
-            "f",
+            "e"
+          ],
+          "extra": 2,
+          "alternates": 2
+        },
+        {
+          "answer": "trips",
+          "letters": [
+            "s",
+            "q",
+            "x",
+            "r",
+            "p",
+            "t",
             "i"
           ],
-          "extra": 0,
-          "alternates": 0
-        },
-        {
-          "answer": "grass",
-          "letters": [
-            "g",
-            "s",
-            "s",
-            "a",
-            "r"
-          ],
-          "extra": 0,
-          "alternates": 0
-        },
-        {
-          "answer": "intro",
-          "letters": [
-            "t",
-            "n",
-            "i",
-            "o",
-            "r"
-          ],
-          "extra": 0,
-          "alternates": 1
-        },
-        {
-          "answer": "giant",
-          "letters": [
-            "b",
-            "t",
-            "n",
-            "i",
-            "a",
-            "g",
-            "b"
-          ],
           "extra": 2,
-          "alternates": 2
+          "alternates": 4
         },
         {
-          "answer": "tower",
+          "answer": "armed",
           "letters": [
-            "q",
-            "o",
+            "a",
+            "m",
             "j",
+            "e",
+            "m",
             "r",
-            "e",
-            "t",
-            "w"
-          ],
-          "extra": 2,
-          "alternates": 2
-        },
-        {
-          "answer": "whose",
-          "letters": [
-            "o",
-            "e",
-            "s",
-            "h",
-            "e",
-            "w",
-            "h"
-          ],
-          "extra": 2,
-          "alternates": 1
-        },
-        {
-          "answer": "sweat",
-          "letters": [
-            "s",
-            "a",
-            "t",
-            "w",
-            "e",
-            "q",
-            "a"
-          ],
-          "extra": 2,
-          "alternates": 5
-        },
-        {
-          "answer": "panic",
-          "letters": [
-            "c",
-            "i",
-            "n",
-            "p",
-            "n",
-            "p",
-            "p",
-            "n",
-            "a"
+            "r",
+            "d",
+            "r"
           ],
           "extra": 4,
-          "alternates": 2
+          "alternates": 11
         }
       ],
       "bonus": {
-        "answer": "phone",
+        "answer": "fraud",
         "letters": [
-          "e",
-          "e",
-          "e",
-          "e",
+          "a",
           "f",
-          "g",
+          "u",
+          "t",
+          "u",
           "p",
-          "e",
-          "o",
+          "u",
           "n",
+          "u",
           "f",
-          "h",
-          "g",
-          "e",
-          "o"
+          "n",
+          "r",
+          "d",
+          "f",
+          "u"
         ],
         "extra": 10,
-        "alternates": 12
+        "alternates": 15
       }
     },
     {
       "words": [
         {
-          "answer": "block",
+          "answer": "panda",
           "letters": [
-            "l",
-            "c",
-            "b",
-            "k",
-            "o"
+            "d",
+            "p",
+            "n",
+            "a",
+            "a"
           ],
           "extra": 0,
           "alternates": 0
         },
         {
-          "answer": "stoke",
+          "answer": "decoy",
           "letters": [
-            "e",
-            "t",
             "o",
-            "s",
-            "k"
+            "d",
+            "y",
+            "c",
+            "e"
           ],
           "extra": 0,
           "alternates": 1
         },
         {
-          "answer": "loyal",
+          "answer": "nerve",
           "letters": [
-            "y",
-            "o",
+            "r",
+            "e",
+            "n",
+            "v",
+            "e"
+          ],
+          "extra": 0,
+          "alternates": 2
+        },
+        {
+          "answer": "train",
+          "letters": [
             "a",
+            "i",
+            "t",
+            "n",
+            "r"
+          ],
+          "extra": 0,
+          "alternates": 2
+        },
+        {
+          "answer": "shell",
+          "letters": [
+            "s",
+            "h",
             "l",
+            "e",
             "l"
           ],
           "extra": 0,
           "alternates": 1
         },
         {
-          "answer": "woman",
+          "answer": "sword",
           "letters": [
-            "n",
+            "o",
             "w",
-            "m",
-            "a",
-            "o"
+            "r",
+            "w",
+            "w",
+            "d",
+            "s"
           ],
-          "extra": 0,
-          "alternates": 0
+          "extra": 2,
+          "alternates": 2
         },
         {
-          "answer": "stuff",
+          "answer": "truce",
           "letters": [
-            "u",
-            "s",
             "t",
-            "f",
-            "f"
+            "e",
+            "u",
+            "c",
+            "r",
+            "u",
+            "u"
+          ],
+          "extra": 2,
+          "alternates": 5
+        },
+        {
+          "answer": "mines",
+          "letters": [
+            "i",
+            "m",
+            "e",
+            "m",
+            "m",
+            "s",
+            "n"
+          ],
+          "extra": 2,
+          "alternates": 3
+        },
+        {
+          "answer": "loans",
+          "letters": [
+            "o",
+            "n",
+            "a",
+            "n",
+            "s",
+            "l",
+            "q"
+          ],
+          "extra": 2,
+          "alternates": 4
+        },
+        {
+          "answer": "clash",
+          "letters": [
+            "s",
+            "s",
+            "c",
+            "a",
+            "s",
+            "h",
+            "a",
+            "l",
+            "s"
+          ],
+          "extra": 4,
+          "alternates": 6
+        }
+      ],
+      "bonus": {
+        "answer": "trade",
+        "letters": [
+          "t",
+          "r",
+          "a",
+          "r",
+          "e",
+          "t",
+          "h",
+          "e",
+          "r",
+          "e",
+          "d",
+          "x",
+          "h",
+          "e",
+          "e"
+        ],
+        "extra": 10,
+        "alternates": 66
+      }
+    },
+    {
+      "words": [
+        {
+          "answer": "deals",
+          "letters": [
+            "l",
+            "e",
+            "s",
+            "d",
+            "a"
+          ],
+          "extra": 0,
+          "alternates": 5
+        },
+        {
+          "answer": "plane",
+          "letters": [
+            "e",
+            "p",
+            "n",
+            "l",
+            "a"
+          ],
+          "extra": 0,
+          "alternates": 3
+        },
+        {
+          "answer": "banks",
+          "letters": [
+            "k",
+            "a",
+            "n",
+            "s",
+            "b"
           ],
           "extra": 0,
           "alternates": 1
         },
         {
-          "answer": "along",
+          "answer": "staff",
           "letters": [
-            "n",
-            "j",
-            "g",
-            "g",
-            "o",
-            "l",
-            "a"
-          ],
-          "extra": 2,
-          "alternates": 3
-        },
-        {
-          "answer": "wider",
-          "letters": [
-            "r",
-            "i",
-            "i",
-            "d",
-            "w",
-            "e",
-            "w"
-          ],
-          "extra": 2,
-          "alternates": 3
-        },
-        {
-          "answer": "awake",
-          "letters": [
+            "f",
+            "f",
             "a",
-            "i",
-            "w",
-            "a",
-            "i",
-            "e",
-            "k"
+            "s",
+            "t"
           ],
-          "extra": 2,
+          "extra": 0,
           "alternates": 0
         },
         {
-          "answer": "skull",
+          "answer": "stake",
           "letters": [
-            "l",
-            "j",
-            "l",
+            "e",
             "s",
-            "k",
-            "x",
+            "a",
+            "t",
+            "k"
+          ],
+          "extra": 0,
+          "alternates": 5
+        },
+        {
+          "answer": "ceibo",
+          "letters": [
+            "b",
+            "i",
+            "e",
+            "c",
+            "e",
+            "e",
+            "o"
+          ],
+          "extra": 2,
+          "alternates": -1
+        },
+        {
+          "answer": "teddy",
+          "letters": [
+            "h",
+            "d",
+            "d",
+            "e",
+            "y",
+            "t",
             "u"
           ],
           "extra": 2,
           "alternates": 0
         },
         {
-          "answer": "ninja",
+          "answer": "fight",
           "letters": [
-            "n",
-            "j",
-            "n",
+            "o",
             "t",
-            "i",
-            "a",
-            "n",
+            "f",
+            "g",
+            "o",
+            "h",
+            "i"
+          ],
+          "extra": 2,
+          "alternates": 0
+        },
+        {
+          "answer": "rifle",
+          "letters": [
+            "h",
             "l",
-            "n"
+            "r",
+            "q",
+            "i",
+            "e",
+            "f"
+          ],
+          "extra": 2,
+          "alternates": 3
+        },
+        {
+          "answer": "boots",
+          "letters": [
+            "o",
+            "b",
+            "v",
+            "t",
+            "b",
+            "o",
+            "o",
+            "x",
+            "s"
           ],
           "extra": 4,
-          "alternates": 0
+          "alternates": 1
         }
       ],
       "bonus": {
-        "answer": "spike",
+        "answer": "taser",
         "letters": [
-          "e",
-          "i",
-          "f",
-          "e",
-          "f",
-          "e",
-          "k",
-          "p",
-          "j",
-          "e",
-          "e",
-          "p",
+          "a",
+          "a",
           "s",
-          "m",
-          "i"
+          "t",
+          "s",
+          "t",
+          "e",
+          "e",
+          "r",
+          "s",
+          "e",
+          "s",
+          "t",
+          "r",
+          "t"
         ],
         "extra": 10,
-        "alternates": 40
+        "alternates": 104
       }
     },
     {
       "words": [
         {
-          "answer": "light",
+          "answer": "slots",
           "letters": [
-            "i",
-            "l",
-            "h",
+            "o",
+            "s",
             "t",
-            "g"
+            "s",
+            "l"
           ],
           "extra": 0,
           "alternates": 0
         },
         {
-          "answer": "baron",
+          "answer": "rents",
           "letters": [
-            "b",
-            "r",
-            "o",
-            "a",
-            "n"
-          ],
-          "extra": 0,
-          "alternates": 1
-        },
-        {
-          "answer": "drake",
-          "letters": [
-            "a",
-            "k",
+            "s",
             "e",
-            "d",
-            "r"
+            "r",
+            "n",
+            "t"
           ],
           "extra": 0,
           "alternates": 3
         },
         {
-          "answer": "dough",
+          "answer": "stash",
           "letters": [
-            "u",
-            "d",
-            "g",
+            "s",
+            "a",
+            "h",
+            "s",
+            "t"
+          ],
+          "extra": 0,
+          "alternates": 0
+        },
+        {
+          "answer": "lotto",
+          "letters": [
+            "t",
+            "t",
+            "l",
             "o",
+            "o"
+          ],
+          "extra": 0,
+          "alternates": 0
+        },
+        {
+          "answer": "coats",
+          "letters": [
+            "o",
+            "s",
+            "a",
+            "c",
+            "t"
+          ],
+          "extra": 0,
+          "alternates": 6
+        },
+        {
+          "answer": "races",
+          "letters": [
+            "e",
+            "c",
+            "c",
+            "s",
+            "r",
+            "a",
+            "q"
+          ],
+          "extra": 2,
+          "alternates": 8
+        },
+        {
+          "answer": "ranch",
+          "letters": [
+            "a",
+            "n",
+            "r",
+            "h",
+            "n",
+            "v",
+            "c"
+          ],
+          "extra": 2,
+          "alternates": 0
+        },
+        {
+          "answer": "cache",
+          "letters": [
+            "c",
+            "e",
+            "a",
+            "c",
+            "e",
+            "h",
+            "c"
+          ],
+          "extra": 2,
+          "alternates": 1
+        },
+        {
+          "answer": "xanax",
+          "letters": [
+            "n",
+            "l",
+            "x",
+            "a",
+            "a",
+            "x",
+            "e"
+          ],
+          "extra": 2,
+          "alternates": 0
+        },
+        {
+          "answer": "store",
+          "letters": [
+            "s",
+            "r",
+            "s",
+            "s",
+            "o",
+            "o",
+            "t",
+            "o",
+            "e"
+          ],
+          "extra": 4,
+          "alternates": 24
+        }
+      ],
+      "bonus": {
+        "answer": "coins",
+        "letters": [
+          "i",
+          "o",
+          "o",
+          "u",
+          "y",
+          "a",
+          "i",
+          "o",
+          "o",
+          "o",
+          "c",
+          "i",
+          "n",
+          "w",
+          "s"
+        ],
+        "extra": 10,
+        "alternates": 38
+      }
+    },
+    {
+      "words": [
+        {
+          "answer": "chips",
+          "letters": [
+            "p",
+            "s",
+            "c",
+            "i",
             "h"
           ],
           "extra": 0,
           "alternates": 0
         },
         {
-          "answer": "noble",
+          "answer": "spear",
           "letters": [
-            "o",
-            "l",
             "e",
+            "a",
+            "p",
+            "s",
+            "r"
+          ],
+          "extra": 0,
+          "alternates": 11
+        },
+        {
+          "answer": "funds",
+          "letters": [
+            "u",
+            "f",
+            "s",
+            "d",
+            "n"
+          ],
+          "extra": 0,
+          "alternates": 0
+        },
+        {
+          "answer": "spins",
+          "letters": [
+            "s",
             "n",
-            "b"
+            "i",
+            "p",
+            "s"
           ],
           "extra": 0,
           "alternates": 1
         },
         {
-          "answer": "flint",
+          "answer": "judge",
           "letters": [
-            "f",
-            "n",
-            "i",
+            "j",
+            "e",
+            "g",
+            "d",
+            "u"
+          ],
+          "extra": 0,
+          "alternates": 0
+        },
+        {
+          "answer": "goons",
+          "letters": [
+            "u",
+            "s",
             "o",
-            "l",
-            "t",
-            "f"
+            "o",
+            "x",
+            "n",
+            "g"
           ],
           "extra": 2,
           "alternates": 0
         },
         {
-          "answer": "meter",
+          "answer": "japan",
           "letters": [
-            "m",
-            "t",
-            "t",
-            "r",
-            "e",
-            "t",
-            "e"
+            "p",
+            "n",
+            "u",
+            "a",
+            "j",
+            "a",
+            "a"
           ],
           "extra": 2,
-          "alternates": 3
+          "alternates": 0
         },
         {
-          "answer": "vault",
+          "answer": "rehab",
           "letters": [
+            "b",
             "a",
+            "e",
+            "r",
+            "h",
+            "h",
+            "h"
+          ],
+          "extra": 2,
+          "alternates": 0
+        },
+        {
+          "answer": "slums",
+          "letters": [
             "l",
-            "a",
+            "s",
             "v",
             "u",
-            "t",
-            "w"
+            "s",
+            "s",
+            "m"
           ],
           "extra": 2,
           "alternates": 0
         },
         {
-          "answer": "shell",
+          "answer": "prize",
           "letters": [
-            "h",
-            "l",
-            "l",
-            "e",
-            "h",
-            "s",
-            "g"
-          ],
-          "extra": 2,
-          "alternates": 1
-        },
-        {
-          "answer": "begun",
-          "letters": [
-            "e",
-            "e",
+            "r",
+            "i",
             "u",
-            "n",
+            "i",
+            "z",
             "e",
-            "b",
-            "b",
-            "e",
-            "g"
+            "p",
+            "h",
+            "u"
           ],
           "extra": 4,
           "alternates": 0
         }
       ],
       "bonus": {
-        "answer": "coast",
+        "answer": "turbo",
         "letters": [
-          "a",
-          "s",
-          "a",
-          "a",
-          "e",
-          "e",
-          "e",
-          "e",
-          "t",
-          "u",
+          "r",
           "o",
-          "c",
-          "e",
-          "a",
-          "e"
+          "p",
+          "t",
+          "n",
+          "r",
+          "w",
+          "n",
+          "r",
+          "u",
+          "v",
+          "n",
+          "r",
+          "r",
+          "b"
         ],
         "extra": 10,
-        "alternates": 40
+        "alternates": 11
       }
     },
     {
       "words": [
         {
-          "answer": "quiet",
+          "answer": "medic",
           "letters": [
-            "u",
-            "t",
+            "e",
+            "d",
             "i",
-            "q",
-            "e"
-          ],
-          "extra": 0,
-          "alternates": 1
-        },
-        {
-          "answer": "rocky",
-          "letters": [
-            "k",
             "c",
-            "y",
-            "r",
-            "o"
+            "m"
           ],
           "extra": 0,
           "alternates": 1
         },
         {
-          "answer": "black",
+          "answer": "blade",
           "letters": [
+            "e",
             "a",
-            "l",
-            "c",
             "b",
-            "k"
+            "d",
+            "l"
           ],
           "extra": 0,
-          "alternates": 0
-        },
-        {
-          "answer": "arise",
-          "letters": [
-            "i",
-            "s",
-            "a",
-            "e",
-            "r"
-          ],
-          "extra": 0,
-          "alternates": 3
-        },
-        {
-          "answer": "metre",
-          "letters": [
-            "e",
-            "e",
-            "m",
-            "t",
-            "r"
-          ],
-          "extra": 0,
-          "alternates": 3
-        },
-        {
-          "answer": "earth",
-          "letters": [
-            "r",
-            "h",
-            "h",
-            "e",
-            "h",
-            "a",
-            "t"
-          ],
-          "extra": 2,
-          "alternates": 5
-        },
-        {
-          "answer": "stuck",
-          "letters": [
-            "t",
-            "k",
-            "u",
-            "c",
-            "s",
-            "w",
-            "q"
-          ],
-          "extra": 2,
-          "alternates": 1
-        },
-        {
-          "answer": "owner",
-          "letters": [
-            "w",
-            "n",
-            "o",
-            "q",
-            "r",
-            "e",
-            "q"
-          ],
-          "extra": 2,
           "alternates": 2
         },
         {
-          "answer": "tiger",
+          "answer": "fence",
           "letters": [
-            "t",
-            "r",
-            "i",
+            "f",
             "e",
-            "i",
+            "n",
+            "e",
+            "c"
+          ],
+          "extra": 0,
+          "alternates": 0
+        },
+        {
+          "answer": "bonds",
+          "letters": [
+            "o",
+            "d",
+            "s",
+            "n",
+            "b"
+          ],
+          "extra": 0,
+          "alternates": 0
+        },
+        {
+          "answer": "glock",
+          "letters": [
+            "o",
+            "c",
+            "l",
             "g",
-            "q"
+            "k"
+          ],
+          "extra": 0,
+          "alternates": -1
+        },
+        {
+          "answer": "steal",
+          "letters": [
+            "s",
+            "t",
+            "e",
+            "a",
+            "a",
+            "l",
+            "a"
+          ],
+          "extra": 2,
+          "alternates": 16
+        },
+        {
+          "answer": "track",
+          "letters": [
+            "a",
+            "m",
+            "t",
+            "c",
+            "r",
+            "k",
+            "x"
           ],
           "extra": 2,
           "alternates": 0
         },
         {
-          "answer": "digit",
+          "answer": "jewel",
           "letters": [
+            "e",
+            "e",
+            "e",
+            "j",
+            "w",
+            "l",
+            "l"
+          ],
+          "extra": 2,
+          "alternates": 0
+        },
+        {
+          "answer": "masks",
+          "letters": [
+            "s",
+            "k",
+            "m",
+            "f",
+            "s",
+            "s",
+            "a"
+          ],
+          "extra": 2,
+          "alternates": 0
+        },
+        {
+          "answer": "boost",
+          "letters": [
+            "o",
+            "w",
+            "w",
+            "b",
+            "o",
             "t",
+            "s",
+            "v",
+            "j"
+          ],
+          "extra": 4,
+          "alternates": 1
+        }
+      ],
+      "bonus": {
+        "answer": "bombs",
+        "letters": [
+          "b",
+          "p",
+          "d",
+          "n",
+          "d",
+          "o",
+          "b",
+          "s",
+          "s",
+          "s",
+          "d",
+          "s",
+          "t",
+          "m",
+          "d"
+        ],
+        "extra": 10,
+        "alternates": 16
+      }
+    },
+    {
+      "words": [
+        {
+          "answer": "sling",
+          "letters": [
+            "s",
+            "i",
+            "l",
+            "g",
+            "n"
+          ],
+          "extra": 0,
+          "alternates": 1
+        },
+        {
+          "answer": "pills",
+          "letters": [
+            "l",
+            "i",
+            "s",
+            "p",
+            "l"
+          ],
+          "extra": 0,
+          "alternates": 1
+        },
+        {
+          "answer": "mafia",
+          "letters": [
             "f",
             "i",
-            "g",
-            "d",
-            "d",
-            "u",
+            "a",
+            "a",
+            "m"
+          ],
+          "extra": 0,
+          "alternates": 0
+        },
+        {
+          "answer": "lease",
+          "letters": [
+            "a",
+            "s",
+            "l",
+            "e",
+            "e"
+          ],
+          "extra": 0,
+          "alternates": 3
+        },
+        {
+          "answer": "flail",
+          "letters": [
+            "l",
+            "a",
+            "f",
+            "l",
+            "i"
+          ],
+          "extra": 0,
+          "alternates": 0
+        },
+        {
+          "answer": "peony",
+          "letters": [
+            "o",
+            "e",
+            "p",
+            "o",
+            "p",
+            "n",
+            "y"
+          ],
+          "extra": 2,
+          "alternates": 1
+        },
+        {
+          "answer": "trips",
+          "letters": [
+            "p",
+            "j",
+            "q",
+            "r",
             "i",
-            "g"
+            "t",
+            "s"
+          ],
+          "extra": 2,
+          "alternates": 4
+        },
+        {
+          "answer": "vault",
+          "letters": [
+            "a",
+            "u",
+            "a",
+            "v",
+            "t",
+            "l",
+            "v"
+          ],
+          "extra": 2,
+          "alternates": 0
+        },
+        {
+          "answer": "merit",
+          "letters": [
+            "i",
+            "m",
+            "e",
+            "i",
+            "t",
+            "r",
+            "i"
+          ],
+          "extra": 2,
+          "alternates": 4
+        },
+        {
+          "answer": "agent",
+          "letters": [
+            "n",
+            "t",
+            "e",
+            "k",
+            "q",
+            "g",
+            "g",
+            "c",
+            "a"
+          ],
+          "extra": 4,
+          "alternates": 2
+        }
+      ],
+      "bonus": {
+        "answer": "busts",
+        "letters": [
+          "i",
+          "s",
+          "t",
+          "k",
+          "t",
+          "k",
+          "u",
+          "s",
+          "b",
+          "g",
+          "k",
+          "s",
+          "x",
+          "k",
+          "z"
+        ],
+        "extra": 10,
+        "alternates": 20
+      }
+    },
+    {
+      "words": [
+        {
+          "answer": "wager",
+          "letters": [
+            "g",
+            "w",
+            "r",
+            "e",
+            "a"
+          ],
+          "extra": 0,
+          "alternates": 0
+        },
+        {
+          "answer": "felon",
+          "letters": [
+            "l",
+            "n",
+            "o",
+            "f",
+            "e"
+          ],
+          "extra": 0,
+          "alternates": 0
+        },
+        {
+          "answer": "lance",
+          "letters": [
+            "c",
+            "a",
+            "l",
+            "n",
+            "e"
+          ],
+          "extra": 0,
+          "alternates": 2
+        },
+        {
+          "answer": "brawl",
+          "letters": [
+            "r",
+            "a",
+            "l",
+            "w",
+            "b"
+          ],
+          "extra": 0,
+          "alternates": 0
+        },
+        {
+          "answer": "happy",
+          "letters": [
+            "p",
+            "h",
+            "y",
+            "p",
+            "a"
+          ],
+          "extra": 0,
+          "alternates": 0
+        },
+        {
+          "answer": "clips",
+          "letters": [
+            "d",
+            "c",
+            "i",
+            "d",
+            "p",
+            "s",
+            "l"
+          ],
+          "extra": 2,
+          "alternates": 0
+        },
+        {
+          "answer": "raids",
+          "letters": [
+            "i",
+            "d",
+            "r",
+            "a",
+            "s",
+            "i",
+            "d"
+          ],
+          "extra": 2,
+          "alternates": 4
+        },
+        {
+          "answer": "enemy",
+          "letters": [
+            "y",
+            "n",
+            "e",
+            "e",
+            "m",
+            "p",
+            "e"
+          ],
+          "extra": 2,
+          "alternates": 0
+        },
+        {
+          "answer": "swamp",
+          "letters": [
+            "b",
+            "p",
+            "w",
+            "s",
+            "w",
+            "m",
+            "a"
+          ],
+          "extra": 2,
+          "alternates": 0
+        },
+        {
+          "answer": "cargo",
+          "letters": [
+            "o",
+            "o",
+            "o",
+            "x",
+            "r",
+            "g",
+            "a",
+            "c",
+            "r"
           ],
           "extra": 4,
           "alternates": 0
         }
       ],
       "bonus": {
-        "answer": "viral",
+        "answer": "stats",
         "letters": [
-          "r",
-          "r",
-          "l",
-          "l",
           "t",
-          "i",
-          "i",
-          "i",
-          "l",
-          "u",
           "a",
-          "v",
-          "v",
-          "i",
-          "i"
+          "n",
+          "h",
+          "s",
+          "q",
+          "s",
+          "s",
+          "s",
+          "s",
+          "n",
+          "t",
+          "t",
+          "s",
+          "b"
         ],
         "extra": 10,
-        "alternates": 19
+        "alternates": 18
+      }
+    },
+    {
+      "words": [
+        {
+          "answer": "lucky",
+          "letters": [
+            "c",
+            "k",
+            "y",
+            "l",
+            "u"
+          ],
+          "extra": 0,
+          "alternates": 0
+        },
+        {
+          "answer": "craps",
+          "letters": [
+            "a",
+            "r",
+            "p",
+            "c",
+            "s"
+          ],
+          "extra": 0,
+          "alternates": 3
+        },
+        {
+          "answer": "drink",
+          "letters": [
+            "r",
+            "k",
+            "d",
+            "i",
+            "n"
+          ],
+          "extra": 0,
+          "alternates": 0
+        },
+        {
+          "answer": "tower",
+          "letters": [
+            "w",
+            "t",
+            "r",
+            "o",
+            "e"
+          ],
+          "extra": 0,
+          "alternates": 2
+        },
+        {
+          "answer": "flare",
+          "letters": [
+            "l",
+            "r",
+            "a",
+            "e",
+            "f"
+          ],
+          "extra": 0,
+          "alternates": 2
+        },
+        {
+          "answer": "candy",
+          "letters": [
+            "c",
+            "n",
+            "a",
+            "d",
+            "m",
+            "x",
+            "y"
+          ],
+          "extra": 2,
+          "alternates": 1
+        },
+        {
+          "answer": "kills",
+          "letters": [
+            "x",
+            "i",
+            "k",
+            "l",
+            "i",
+            "l",
+            "s"
+          ],
+          "extra": 2,
+          "alternates": 1
+        },
+        {
+          "answer": "farms",
+          "letters": [
+            "s",
+            "f",
+            "r",
+            "r",
+            "r",
+            "m",
+            "a"
+          ],
+          "extra": 2,
+          "alternates": 0
+        },
+        {
+          "answer": "blood",
+          "letters": [
+            "o",
+            "l",
+            "d",
+            "t",
+            "b",
+            "d",
+            "o"
+          ],
+          "extra": 2,
+          "alternates": 0
+        },
+        {
+          "answer": "chain",
+          "letters": [
+            "i",
+            "c",
+            "q",
+            "i",
+            "a",
+            "c",
+            "i",
+            "n",
+            "h"
+          ],
+          "extra": 4,
+          "alternates": 4
+        }
+      ],
+      "bonus": {
+        "answer": "sheep",
+        "letters": [
+          "d",
+          "p",
+          "e",
+          "h",
+          "h",
+          "e",
+          "e",
+          "i",
+          "e",
+          "s",
+          "e",
+          "i",
+          "i",
+          "i",
+          "h"
+        ],
+        "extra": 10,
+        "alternates": 16
       }
     }
   ]
