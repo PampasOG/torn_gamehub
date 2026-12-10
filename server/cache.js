@@ -182,7 +182,11 @@ function createCache({ db, now = Date.now }) {
         WHERE p.displayed = 1 AND p.week = ? ORDER BY votes DESC, ${QRANK} DESC, p.displayed_at ASC LIMIT 1`).get(w);
       if (r && r.votes > 0) { crowns[r.user_id] = crowns[r.user_id] || { name: r.name, crowns: 0 }; crowns[r.user_id].crowns += 1; }
     }
+    const all = db.prepare('SELECT p.*, u.name FROM cache_pulls p JOIN users u ON u.id = p.user_id').all().map((r) => ({
+      name: r.name, weapon: r.weapon, colour: r.quality, skin: r.skin || '-', qpct: qpctOf(r), dmg: r.dmg, acc: r.acc }));
+    const top = (key) => [...all].sort((a, b) => b[key] - a[key]).slice(0, 10);
     return {
+      topQuality: top('qpct'), topDamage: top('dmg'), topAccuracy: top('acc'),
       degens: Object.values(crowns).sort((a, b) => b.crowns - a.crowns || a.name.localeCompare(b.name)).slice(0, 20),
       reds: byUser(`SELECT u.name, SUM(p.quality = 'red') AS red, SUM(p.quality = 'orange') AS orange, COUNT(*) AS opens
         FROM cache_pulls p JOIN users u ON u.id = p.user_id GROUP BY p.user_id HAVING red > 0 OR orange > 0 ORDER BY red DESC, orange DESC LIMIT 20`),

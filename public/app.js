@@ -994,7 +994,14 @@ async function renderCache() {
     const l = await api('/api/novelty/cache/leaders');
     const tbl = (title, rows, cols) => h('div', { class: 'panel' }, h('h3', {}, title), rows.length ? h('div', { class: 'scroll' }, h('table', {},
       h('tbody', {}, ...rows.map((r, i) => h('tr', {}, h('td', {}, i + 1), h('td', {}, r.name), ...cols.map((c) => h('td', {}, r[c]))))))) : h('p', { class: 'muted small' }, 'Nobody yet.'));
+    const pulls = (title, rows, key, label, fmt = (v) => v) => h('div', { class: 'panel' }, h('h3', {}, title), rows.length ? h('div', { class: 'scroll' }, h('table', {},
+      h('thead', {}, h('tr', {}, h('th', {}, '#'), h('th', {}, 'Member'), h('th', {}, 'Weapon'), h('th', {}, 'Colour'), h('th', {}, label))),
+      h('tbody', {}, ...rows.map((r, i) => h('tr', {}, h('td', {}, i + 1), h('td', {}, r.name), h('td', {}, r.skin === '-' ? r.weapon : `${r.weapon} (${r.skin})`),
+        h('td', {}, h('span', { class: `dot q-${r.colour}` }), QUALITY[r.colour]), h('td', {}, fmt(r[key]))))))) : h('p', { class: 'muted small' }, 'Nobody yet.'));
     body.replaceChildren(
+      pulls('Highest quality pulls', l.topQuality, 'qpct', 'Quality', (v) => `${v.toFixed(2)}%`),
+      pulls('Highest damage pulls', l.topDamage, 'dmg', 'Damage', (v) => v.toFixed(2)),
+      pulls('Highest accuracy pulls', l.topAccuracy, 'acc', 'Accuracy', (v) => v.toFixed(2)),
       tbl('Degen of the Week crowns', l.degens, ['crowns']),
       tbl('Rare pulls (red, then orange)', l.reds.map((r) => ({ name: r.name, red: r.red, orange: r.orange })), ['red', 'orange']),
       tbl('Votes received', l.votes, ['votes']), tbl('Most caches opened', l.opens, ['opens']));

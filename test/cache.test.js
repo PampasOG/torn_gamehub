@@ -73,6 +73,8 @@ test('opens are limited per cache, history is kept, display and votes follow the
   assert.equal(next.winners[0].owner, 'Alice');
   const lead = (await t.api('bob', 'GET', '/api/novelty/cache/leaders')).json;
   assert.equal(lead.degens[0].name, 'Alice');
+  assert.equal(lead.topQuality.length, 10);
+  assert.ok(lead.topQuality[0].qpct >= lead.topQuality[9].qpct);
   // Admin clear (Alice is admin id 1).
   assert.equal((await t.api('alice', 'POST', '/api/admin/novelty/clear', { confirm: 'CLEAR' })).status, 200);
   assert.equal((await t.api('alice', 'GET', '/api/novelty/cache')).json.mine.length, 0);

@@ -232,3 +232,6 @@ select:focus { outline: 2px solid var(--red); }
 
 .wq { font-size: 13px; color: var(--text); }
 .sortbar { gap: 6px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; border: 0 !important; }
+.dot.q-yellow { background: #d9c21b; } .dot.q-orange { background: #ff8a3d; } .dot.q-red { background: #e02a22; }
