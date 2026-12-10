@@ -229,3 +229,6 @@ select:focus { outline: 2px solid var(--red); }
 @keyframes glowin { to { opacity: 1; } }
 @keyframes shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 @media (prefers-reduced-motion: reduce) { .crate, .crate-lid, .crate-gun, .crate-glow { animation: none; } }
+
+.wq { font-size: 13px; color: var(--text); }
+.sortbar { gap: 6px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }

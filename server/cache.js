@@ -102,9 +102,13 @@ function createCache({ db, now = Date.now }) {
   }
 
   const imageUrl = (name, have = localImages()) => (have.has(`${norm(name)}.png`) ? `/weapons/${norm(name)}.png` : null);
+  // Torn quality %: damage and accuracy each scored against the weapon's normal 5 point range, 50/50. Cache weapons can go past 100%.
+  const baseStats = {};
+  for (const ws of Object.values(data.caches)) for (const w of ws) baseStats[w.name] = w;
+  const qpctOf = (r) => { const b = baseStats[r.weapon]; return b ? Math.round((((r.dmg - b.dmg) / 5 + (r.acc - b.acc) / 5) / 2) * 10000) / 100 : null; };
   const pullView = (r, meId) => ({
     id: r.id, cache: r.cache, cacheName: CACHES[r.cache], weapon: r.weapon, cat: r.cat, quality: r.quality,
-    dmg: r.dmg, acc: r.acc, bonuses: JSON.parse(r.bonuses), pulledAt: r.pulled_at, week: r.week,
+    dmg: r.dmg, acc: r.acc, qpct: qpctOf(r), bonuses: JSON.parse(r.bonuses), pulledAt: r.pulled_at, week: r.week,
     skin: r.skin || null, wear: r.wear == null ? null : r.wear, wearName: r.wear == null ? null : wearName(r.wear),
     displayed: !!r.displayed, image: imageUrl(r.weapon), itemId: imageFor[norm(r.weapon)] || null,
     owner: r.name, ownerId: r.user_id, votes: r.votes || 0, voted: !!r.voted,

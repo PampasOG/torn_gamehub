@@ -48,6 +48,7 @@ test('opens are limited per cache, history is kept, display and votes follow the
 
   const st = (await t.api('alice', 'GET', '/api/novelty/cache')).json;
   assert.equal(st.mine.length, 11);
+  assert.ok(st.mine.every((x) => x.qpct >= 0 && x.qpct <= 300));
   const id = st.mine[0].id;
   assert.equal(st.mine[0].canDisplay, true);
   // Bob cannot vote on something not displayed, nor display Alice's pull.

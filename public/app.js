@@ -890,6 +890,7 @@ function weaponCard(p, actions) {
   return h('div', { class: `wcard q-${p.quality}` }, pic,
     h('div', { class: 'wstats' }, h('span', {}, `✶ ${p.dmg.toFixed(2)}`), h('span', {}, `⌖ ${p.acc.toFixed(2)}`)),
     h('div', { class: 'wname' }, p.weapon),
+    p.qpct != null ? h('div', { class: 'wq' }, `Quality ${p.qpct.toFixed(2)}%`) : null,
     h('div', { class: 'skinline' }, p.skin ? `${p.skin} · ${p.wearName}` : 'Stock (no camo)'),
     p.wear != null ? wearBar(p.wear) : null,
     p.wear != null ? h('div', { class: 'muted small' }, `Float ${p.wear.toFixed(4)}`) : null,
@@ -936,6 +937,19 @@ async function renderCache() {
     try { st = await api(path, {}); msg.textContent = ''; } catch (ex) { msg.className = 'msg err'; msg.textContent = ex.message; }
     draw();
   }
+  let sortBy = 'new'; let colour = 'all';
+  const RANK = { red: 3, orange: 2, yellow: 1 };
+  const sorted = (list) => {
+    const l = list.filter((p) => colour === 'all' || p.quality === colour);
+    if (sortBy === 'colour') l.sort((a, b) => RANK[b.quality] - RANK[a.quality] || b.qpct - a.qpct || b.id - a.id);
+    else if (sortBy === 'quality') l.sort((a, b) => b.qpct - a.qpct || b.id - a.id);
+    else if (sortBy === 'dmg') l.sort((a, b) => b.dmg - a.dmg);
+    else if (sortBy === 'acc') l.sort((a, b) => b.acc - a.acc);
+    return l;
+  };
+  const sortBar = () => h('div', { class: 'row sortbar' },
+    h('span', { class: 'muted small' }, 'Sort'), ...[['new', 'Newest'], ['colour', 'Colour'], ['quality', 'Quality %'], ['dmg', 'Damage'], ['acc', 'Accuracy']].map(([id, l]) => h('button', { class: sortBy === id ? 'small' : 'ghost small', onclick: () => { sortBy = id; draw(); } }, l)),
+    h('span', { class: 'muted small' }, 'Show'), ...[['all', 'All'], ['red', 'Red'], ['orange', 'Orange'], ['yellow', 'Yellow']].map(([id, l]) => h('button', { class: colour === id ? 'small' : 'ghost small', onclick: () => { colour = id; draw(); } }, l)));
   let reel = null; // { items, pull }
   let reveal = null; // the crate-opening moment, shown for about a second after the reel
   async function showResult() {
@@ -999,7 +1013,7 @@ async function renderCache() {
           h('button', { disabled: st.remaining[id] <= 0 || reel || reveal ? '' : null, onclick: () => open(id) }, 'Open')))),
         h('p', { class: 'muted small' }, 'Opens reset every Monday (TCT). Odds are hidden. Every pull is saved in My pulls, but only pulls from this week can be displayed.'));
     } else if (tab === 'mine') {
-      content = st.mine.length ? h('div', { class: 'wgrid' }, ...st.mine.map((p) => weaponCard(p, h('div', { class: 'row' }, badge(p), showBtn(p), h('span', { class: 'muted small' }, p.week)))))
+      content = st.mine.length ? h('div', {}, sortBar(), h('div', { class: 'wgrid' }, ...sorted(st.mine).map((p) => weaponCard(p, h('div', { class: 'row' }, badge(p), showBtn(p), h('span', { class: 'muted small' }, p.week))))))
         : h('p', { class: 'muted' }, 'No pulls yet. Open a cache!');
     } else if (tab === 'show') {
       const champ = st.winners.find((w) => !w.current);
