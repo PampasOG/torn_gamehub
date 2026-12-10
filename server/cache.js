@@ -1,6 +1,8 @@
 'use strict';
 // Novelty game: Cache Opener. Pure fun, never touches the points boards.
 const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
 const { UserError } = require('./games/wordle');
 const { weekStart } = require('./schedule');
 const data = require('../content/cache.json');
@@ -54,6 +56,12 @@ function rollWeapon(cache, quality = rollQuality()) {
   return { weapon: w.name, cat: w.cat, quality, dmg: stat(w.dmg), acc: stat(w.acc), bonuses, skin, wear };
 }
 
+// Pictures saved by scripts/fetch-weapon-images.js (served by the app itself).
+const IMG_DIR = path.join(__dirname, '..', 'public', 'weapons');
+function localImages() {
+  try { return new Set(fs.readdirSync(IMG_DIR)); } catch (e) { return new Set(); }
+}
+
 function createCache({ db, now = Date.now }) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS cache_pulls (
@@ -93,11 +101,12 @@ function createCache({ db, now = Date.now }) {
     loadIds();
   }
 
+  const imageUrl = (name, have = localImages()) => (have.has(`${norm(name)}.png`) ? `/weapons/${norm(name)}.png` : null);
   const pullView = (r, meId) => ({
     id: r.id, cache: r.cache, cacheName: CACHES[r.cache], weapon: r.weapon, cat: r.cat, quality: r.quality,
     dmg: r.dmg, acc: r.acc, bonuses: JSON.parse(r.bonuses), pulledAt: r.pulled_at, week: r.week,
     skin: r.skin || null, wear: r.wear == null ? null : r.wear, wearName: r.wear == null ? null : wearName(r.wear),
-    displayed: !!r.displayed, itemId: imageFor[norm(r.weapon)] || null,
+    displayed: !!r.displayed, image: imageUrl(r.weapon), itemId: imageFor[norm(r.weapon)] || null,
     owner: r.name, ownerId: r.user_id, votes: r.votes || 0, voted: !!r.voted,
     canDisplay: !r.displayed && r.week === weekStart(now()) && r.user_id === meId,
   });
@@ -182,7 +191,7 @@ function createCache({ db, now = Date.now }) {
   function clearAll() { db.prepare('DELETE FROM cache_votes').run(); db.prepare('DELETE FROM cache_pulls').run(); }
 
   // Names (with picture ids) of every weapon in each cache, used only to fill the spinning reel.
-  const pools = () => Object.fromEntries(Object.entries(data.caches).map(([c, ws]) => [c, ws.map((w) => ({ name: w.name, itemId: imageFor[norm(w.name)] || null }))]));
+  const pools = () => { const have = localImages(); return Object.fromEntries(Object.entries(data.caches).map(([c, ws]) => [c, ws.map((w) => ({ name: w.name, image: imageUrl(w.name, have), itemId: imageFor[norm(w.name)] || null }))])); };
 
   return { pools, open, mine, display, vote, feed, winners, leaders, remaining, clearAll, saveItems, hasIds, CACHES, WEEKLY_OPENS };
 }

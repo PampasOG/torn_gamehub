@@ -872,8 +872,9 @@ const renderRps = () => renderQuick('rps');
 const QUALITY = { yellow: 'Yellow', orange: 'Orange', red: 'Red' };
 const SKIN_CLASS = { 'Urban Ash': 'urban', 'Woodland Rot': 'woodland', 'Desert Dust': 'desert', 'Arctic Whiteout': 'arctic', 'Crimson Tiger': 'tiger', 'Forge Fire': 'forge',
   'Toxic Spill': 'toxic', 'Midnight Hex': 'hex', 'Tornado Alley': 'tornado', 'Blood Moon': 'bloodmoon', 'Gold Rush': 'gold', 'Pampas Fox': 'fox' };
-function picFor(itemId, name) {
-  const img = itemId ? h('img', { src: `https://www.torn.com/images/items/${itemId}/large.png`, alt: name, loading: 'lazy', referrerpolicy: 'no-referrer' }) : null;
+function picFor(itemId, name, image) {
+  const src = image || (itemId ? `https://www.torn.com/images/items/${itemId}/large.png` : null);
+  const img = src ? h('img', { src, alt: name, loading: 'lazy', referrerpolicy: 'no-referrer' }) : null;
   if (img) img.addEventListener('error', () => img.remove());
   return { img, fallback: img ? null : h('span', { class: 'wfallback' }, name) };
 }
@@ -883,7 +884,7 @@ function wearBar(w) {
   return h('div', { class: 'wearbar', title: `Float ${w.toFixed(4)}` }, mark);
 }
 function weaponCard(p, actions) {
-  const { img, fallback } = picFor(p.itemId, p.weapon);
+  const { img, fallback } = picFor(p.itemId, p.weapon, p.image);
   const pic = h('div', { class: `wpic ${p.skin ? `skin skin-${SKIN_CLASS[p.skin] || 'urban'}` : ''}` }, img, fallback);
   if (p.wear != null) pic.style.setProperty('--wear', String(p.wear));
   return h('div', { class: `wcard q-${p.quality}` }, pic,
@@ -912,14 +913,14 @@ function reelItems(pool, pull) {
   for (let i = 0; i < 52; i++) {
     const w = pool[Math.floor(Math.random() * pool.length)];
     const r = Math.random();
-    items.push({ name: w.name, itemId: w.itemId, quality: r < 0.78 ? 'yellow' : r < 0.95 ? 'orange' : 'red' });
+    items.push({ name: w.name, itemId: w.itemId, image: w.image, quality: r < 0.78 ? 'yellow' : r < 0.95 ? 'orange' : 'red' });
   }
-  items[REEL_STOP] = { name: pull.weapon, itemId: pull.itemId, quality: pull.quality };
+  items[REEL_STOP] = { name: pull.weapon, itemId: pull.itemId, image: pull.image, quality: pull.quality };
   return items;
 }
 function reelView(items) {
   const track = h('div', { class: 'reel-track' }, ...items.map((it) => {
-    const { img, fallback } = picFor(it.itemId, it.name);
+    const { img, fallback } = picFor(it.itemId, it.name, it.image);
     return h('div', { class: `reel-item q-${it.quality}` }, h('div', { class: 'wpic' }, img, fallback), h('div', { class: 'reel-name' }, it.name));
   }));
   return { track, box: h('div', { class: 'reel' }, track, h('div', { class: 'reel-mark' })) };

@@ -105,3 +105,17 @@ Always-open fun game under **Novelty**. It never affects points or leaderboards.
 - Weapon pictures load from torn.com using item ids fetched once from the public item list at a player's login (the key is never stored).
 - Each pull can roll a camo (about 60% do): 12 designed skins (Urban Ash, Woodland Rot, Desert Dust, Arctic Whiteout, Crimson Tiger, Forge Fire, Toxic Spill, Midnight Hex, Tornado Alley, Blood Moon, Gold Rush, and the rare Pampas Fox) with a CS-style wear float and tier (Factory New to Battle-Scarred). Opening plays a scrolling reel that lands on the real, server-rolled pull.
 - Also in the Degen Center: Heads or Tails and Rock Paper Scissors against the house, each with best-streak, most-wins and most-played leaderboards. Nothing here affects points.
+
+### Saving the weapon pictures (optional, recommended)
+
+Run once on the server so the site serves its own copies instead of loading them from Torn each time:
+
+```
+cd /opt/torn_gamehub
+read -rsp "Torn API key: " TORN_KEY; echo
+docker run --rm -v "$PWD":/work -w /work -e TORN_KEY node:22-slim node scripts/fetch-weapon-images.js
+unset TORN_KEY
+docker compose up -d --build
+```
+
+Pictures land in `public/weapons/` (not committed). Any weapon without a saved picture falls back to Torn's image, then to its name.
