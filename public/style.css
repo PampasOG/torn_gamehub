@@ -212,3 +212,20 @@ select:focus { outline: 2px solid var(--red); }
 .coin.tails { background: radial-gradient(circle at 35% 30%, #d6d6d6, #7d7d7d); color: #222; border-color: #555; }
 .coin.spin { animation: coinspin .7s linear infinite; }
 @keyframes coinspin { from { transform: rotateY(0); } to { transform: rotateY(720deg); } }
+
+/* Crate opening */
+.crate { position: relative; width: 260px; height: 330px; margin: 0 auto; overflow: hidden; }
+.crate-box { position: absolute; left: 20px; right: 20px; bottom: 0; height: 90px; background: linear-gradient(180deg, #3b2f27, #231b16); border: 3px solid #5a4a3e; border-radius: 3px; display: flex; align-items: center; justify-content: center; z-index: 4; font-family: var(--display); letter-spacing: .08em; text-transform: uppercase; font-size: 15px; }
+.crate-lid { position: absolute; left: 14px; right: 14px; bottom: 90px; height: 26px; background: linear-gradient(180deg, #5a4a3e, #3b2f27); border: 3px solid #6c5a4c; border-radius: 3px; transform-origin: 0 100%; z-index: 5; animation: lid .5s .15s ease-out forwards; }
+.crate-gun { position: absolute; left: 10px; right: 10px; bottom: 60px; z-index: 3; transform: translateY(210px); animation: rise .9s .5s cubic-bezier(.2, .8, .2, 1) forwards; }
+.crate-gun .wcard { margin: 0 auto; }
+.crate-glow { position: absolute; left: 0; right: 0; bottom: 60px; height: 260px; opacity: 0; z-index: 1; animation: glowin .6s .5s ease-out forwards; }
+.crate.q-yellow .crate-glow { background: radial-gradient(ellipse at 50% 100%, rgba(217, 194, 27, .7), transparent 70%); }
+.crate.q-orange .crate-glow { background: radial-gradient(ellipse at 50% 100%, rgba(255, 138, 61, .8), transparent 70%); }
+.crate.q-red .crate-glow { background: radial-gradient(ellipse at 50% 100%, rgba(224, 42, 34, .9), transparent 70%); }
+.crate { animation: shake .15s 2 linear; }
+@keyframes lid { to { transform: rotate(-75deg); } }
+@keyframes rise { to { transform: translateY(0); } }
+@keyframes glowin { to { opacity: 1; } }
+@keyframes shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+@media (prefers-reduced-motion: reduce) { .crate, .crate-lid, .crate-gun, .crate-glow { animation: none; } }

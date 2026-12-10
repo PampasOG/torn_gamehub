@@ -93,7 +93,7 @@ function disclosure() {
     ['Data storage', 'Persistent. Your Torn name, player ID, faction and game results are kept on our server for the leaderboards. Submissions are logged with a one-way hash of your IP address for anti-cheat. Ask an admin if you want your data removed.'],
     ['Data sharing', 'Faction. Your name and scores show on the leaderboards to other logged-in players. Admins can review submission logs for anti-cheat. Nothing is shared outside the hub.'],
     ['Purpose of use', 'Public amusement. Faction puzzle games and leaderboards, plus spotting cheating.'],
-    ['Key storage and sharing', 'Not stored on our server and not shared. Your key is sent to Torn once to read your name and faction. If you tick "Remember me" it is kept only in this browser so you do not have to log in again, and you can clear it any time with Log out.'],
+    ['Key storage and sharing', 'Not stored on our server and not shared. Your key is sent to Torn to read your name and faction and, only the first time anyone logs in, the public item list (so weapon pictures can be shown). If you tick "Remember me" it is kept only in this browser so you do not have to log in again, and you can clear it any time with Log out.'],
     ['Key access level', 'Public. A Public Only key is enough.'],
   ];
   return h('div', { class: 'panel tos' }, h('h3', {}, 'How your API key is used'),
@@ -897,6 +897,14 @@ function weaponCard(p, actions) {
     actions || null);
 }
 
+// The crate: lid flips open and the weapon rises out of it.
+function crateView(pull) {
+  return h('div', { class: `crate q-${pull.quality}` },
+    h('div', { class: 'crate-glow' }),
+    h('div', { class: 'crate-gun' }, weaponCard(pull)),
+    h('div', { class: 'crate-lid' }), h('div', { class: 'crate-box' }, h('span', {}, pull.cacheName)));
+}
+
 // The reel: a strip of weapons that scrolls and slows to a stop on the real (already rolled) pull.
 const REEL_W = 132; const REEL_STOP = 40;
 function reelItems(pool, pull) {
@@ -928,14 +936,23 @@ async function renderCache() {
     draw();
   }
   let reel = null; // { items, pull }
-  async function finishReel() {
-    if (!reel) return;
-    last = reel.pull; reel = null; tab = 'open';
+  let reveal = null; // the crate-opening moment, shown for about a second after the reel
+  async function showResult() {
+    if (!reveal) return;
+    last = reveal.pull; reveal = null; tab = 'open';
     try { st = await api('/api/novelty/cache'); } catch (ex) { /* keep old state */ }
     draw();
   }
+  function finishReel(skip) {
+    if (!reel) return showResult();
+    const pull = reel.pull; reel = null; tab = 'open'; reveal = { pull };
+    if (skip === true || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return showResult();
+    draw();
+    const timer = setTimeout(showResult, 1500);
+    cleanups.push(() => clearTimeout(timer));
+  }
   async function open(c) {
-    if (reel) return;
+    if (reel || reveal) return;
     try {
       const r = await api('/api/novelty/cache/open', { cache: c });
       msg.textContent = ''; last = null; tab = 'open';
@@ -944,15 +961,15 @@ async function renderCache() {
       draw();
       const track = body.querySelector('.reel-track');
       const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (!track || reduce) return finishReel();
+      if (!track || reduce) return finishReel(true);
       const boxW = track.parentElement.clientWidth;
       const jitter = (Math.random() - 0.5) * (REEL_W * 0.7);
       const target = -(REEL_STOP * REEL_W + REEL_W / 2 - boxW / 2 + jitter);
       requestAnimationFrame(() => requestAnimationFrame(() => {
-        track.style.transition = 'transform 5.6s cubic-bezier(0.1, 0.75, 0.12, 1)';
+        track.style.transition = 'transform 3.4s cubic-bezier(0.1, 0.75, 0.12, 1)';
         track.style.transform = `translateX(${target}px)`;
       }));
-      const timer = setTimeout(finishReel, 6000);
+      const timer = setTimeout(finishReel, 3600);
       cleanups.push(() => clearTimeout(timer));
     } catch (ex) { msg.className = 'msg err'; msg.textContent = ex.message; draw(); }
   }
@@ -973,11 +990,12 @@ async function renderCache() {
     let content;
     if (tab === 'open') {
       content = h('div', {},
-        reel ? h('div', { class: 'panel' }, reelView(reel.items).box, h('div', { class: 'row' }, h('button', { class: 'ghost small', onclick: finishReel }, 'Skip'))) : null,
+        reel ? h('div', { class: 'panel' }, reelView(reel.items).box, h('div', { class: 'row' }, h('button', { class: 'ghost small', onclick: () => finishReel(true) }, 'Skip'))) : null,
+        reveal ? h('div', { class: 'panel center' }, crateView(reveal.pull), h('div', { class: 'row quick-btns' }, h('button', { class: 'ghost small', onclick: showResult }, 'Skip'))) : null,
+        last ? h('div', { class: 'panel center' }, h('h3', {}, 'You pulled'), weaponCard(last, showBtn(last))) : null,
         h('div', { class: 'cards' }, ...Object.entries(st.caches).map(([id, name]) => h('div', { class: 'card' }, h('h3', {}, name),
           h('p', { class: 'muted small' }, `${st.remaining[id]} of ${st.weeklyOpens} opens left this week`),
-          h('button', { disabled: st.remaining[id] <= 0 || reel ? '' : null, onclick: () => open(id) }, 'Open')))),
-        last ? h('div', { class: 'panel center' }, h('h3', {}, 'You pulled'), weaponCard(last, showBtn(last))) : null,
+          h('button', { disabled: st.remaining[id] <= 0 || reel || reveal ? '' : null, onclick: () => open(id) }, 'Open')))),
         h('p', { class: 'muted small' }, 'Opens reset every Monday (TCT). Odds are hidden. Every pull is saved in My pulls, but only pulls from this week can be displayed.'));
     } else if (tab === 'mine') {
       content = st.mine.length ? h('div', { class: 'wgrid' }, ...st.mine.map((p) => weaponCard(p, h('div', { class: 'row' }, badge(p), showBtn(p), h('span', { class: 'muted small' }, p.week)))))
