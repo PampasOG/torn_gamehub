@@ -220,7 +220,8 @@ async function renderWordle() {
   listen(document, 'keydown', (e) => { if (e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' || e.key === 'Backspace' || /^[a-z]$/i.test(e.key)) { e.preventDefault(); key(e.key); } });
 
   if (v.weekAlreadyScored) { msg.className = 'msg muted'; msg.textContent = 'You already scored in this game this week. Playing still counts on the monthly board.'; }
-  app.replaceChildren(h('div', { class: 'panel' }, h('h2', {}, 'Torn Wordle'), h('p', { class: 'muted small' }, 'Torn themed. Six guesses. Faster finishes earn more points.'), board, msg, kb, footer));
+  app.replaceChildren(h('div', { class: 'panel' }, h('h2', {}, 'Torn Wordle'), h('p', { class: 'muted small' }, 'Torn themed. Six guesses. Faster finishes earn more points.'),
+    h('div', { class: 'legend' }, h('span', {}, h('i', { class: 'c' }), 'Right letter, right place'), h('span', {}, h('i', { class: 'p' }), 'Right letter, wrong place'), h('span', {}, h('i', { class: 'a' }), 'Not in the word')), board, msg, kb, footer));
   draw();
 }
 
@@ -500,8 +501,10 @@ async function renderScheduleAdmin() {
       h('div', { class: 'panel' }, h('h3', {}, 'Upcoming drops'), h('p', { class: 'muted small' }, 'Admin only: knowing this spoils the surprise.'),
         h('table', {}, h('tbody', {}, d.upcoming.map((u) => h('tr', {}, h('td', {}, fmt(u.at)), h('td', {}, u.game), h('td', { class: 'muted' }, `puzzle ${u.day + 1}`)))))),
       h('div', { class: 'panel' }, h('h3', {}, 'Clear test data'),
-        h('p', { class: 'muted small' }, 'Deletes all scores, plays and attempt logs, and restarts the release plan from the start date. Players, riddles and allowed factions are kept. Do this before launch if you tested live.'),
-        h('div', { class: 'row' }, h('button', { class: 'ghost', onclick: () => { const c = prompt('This deletes all results. Type RESET to continue.'); if (c) act('/api/admin/reset', { confirm: c }); } }, 'Reset results'))));
+        h('p', { class: 'muted small' }, 'Clear scores deletes every score, finished puzzle and anti-cheat log, but leaves the schedule as it is, so today\'s puzzles stay live and everyone can play them again. Players, riddles and allowed factions are kept.'),
+        h('div', { class: 'row' }, h('button', { onclick: () => { const c = prompt('This deletes ALL scores and results. Type CLEAR to continue.'); if (c) act('/api/admin/clear-scores', { confirm: c }); } }, 'Clear all scores')),
+        h('p', { class: 'muted small' }, 'Full reset does the same and also restarts the release plan from the start date and the riddle queue from the first riddle.'),
+        h('div', { class: 'row' }, h('button', { class: 'ghost', onclick: () => { const c = prompt('This deletes all results and restarts the schedule. Type RESET to continue.'); if (c) act('/api/admin/reset', { confirm: c }); } }, 'Full reset'))));
   }
   app.replaceChildren(h('h1', {}, 'Admin'), adminTabs('schedule'), msg, body);
   draw();

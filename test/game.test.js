@@ -418,3 +418,18 @@ test('admin: add allowed factions, drop games by hand, reset test data', async (
     assert.equal(sch.json.games.find((g) => g.id === 'wordsearch').state, 'not_started');
   } finally { t.close(); }
 });
+
+test('admin can clear all scores without touching the schedule', async () => {
+  const t = await start(P, MON);
+  try {
+    await login(t, 'alice'); await login(t, 'bob');
+    t.tick(1000);
+    await t.api('alice', 'POST', '/api/games/wordle/submit', { input: 'about' });
+    assert.ok((await t.api('alice', 'GET', '/api/leaderboards/monthly')).json.rows.length >= 1);
+    assert.equal((await t.api('bob', 'POST', '/api/admin/clear-scores', { confirm: 'CLEAR' })).status, 403);
+    assert.equal((await t.api('alice', 'POST', '/api/admin/clear-scores', { confirm: 'no' })).status, 400);
+    assert.equal((await t.api('alice', 'POST', '/api/admin/clear-scores', { confirm: 'CLEAR' })).status, 200);
+    assert.equal((await t.api('alice', 'GET', '/api/leaderboards/monthly')).json.rows.length, 0);
+    assert.equal((await t.api('alice', 'GET', '/api/games/wordle')).status, 200); // still live
+  } finally { t.close(); }
+});

@@ -126,6 +126,15 @@ function createApp({ db, content, fetchImpl = fetch, now = Date.now }) {
     }
     res.json(scheduleView());
   });
+  // Wipes every score and attempt log but leaves the release schedule alone.
+  app.post('/api/admin/clear-scores', admin, (req, res) => {
+    if (!req.body || req.body.confirm !== 'CLEAR') return res.status(400).json({ error: 'Type CLEAR to confirm.' });
+    db.transaction(() => {
+      db.prepare('DELETE FROM attempts').run();
+      db.prepare('DELETE FROM plays').run();
+    })();
+    res.json(scheduleView());
+  });
   // Wipes results and the release plan (not players, riddles or allowed factions). For clearing out test runs.
   app.post('/api/admin/reset', admin, (req, res) => {
     if (!req.body || req.body.confirm !== 'RESET') return res.status(400).json({ error: 'Type RESET to confirm.' });
