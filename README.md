@@ -93,3 +93,13 @@ Each game is one file in `server/games/` with `initialState`, `view` and `submit
 - Data lives in `data/torn-games.db` (SQLite). Back it up with `cp` while the app is stopped or with `sqlite3 data/torn-games.db ".backup backup.db"`.
 - Torn asks apps to say how they use API keys: the login page states the key is only used to read name and faction and is never stored.
 - Run the tests with `npm test`.
+
+## Novelty: Cache Opener
+
+Always-open fun game under **Novelty**. It never affects points or leaderboards.
+
+- 10 opens per week of each cache (small, medium, heavy, melee), resetting Monday TCT.
+- Hidden odds 100 : 10 : 1 (Yellow / Orange / Red), no pity. Yellow always has 1 bonus, Orange has a 5% chance of a second, Red 35%.
+- Weapons, bonus categories and Yellow/Orange/Red value ranges come from the Torn wiki and live in `scripts/build-cache.js` (run `node scripts/build-cache.js` to rebuild `content/cache.json`). Cache weapons roll damage and accuracy up to +15 over the base minimum. The Heavy and Melee pools are best-effort from the wiki tables.
+- Every pull is kept in **My pulls**. Only pulls from the current week can be displayed; others can then vote (not on their own). The most-voted display each week is Degen of the Week.
+- Weapon pictures load from torn.com using item ids fetched once from the public item list at a player's login (the key is never stored).

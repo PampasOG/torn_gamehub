@@ -76,7 +76,7 @@ function header() {
   const link = (href, label) => h('a', { href, class: hash === href || (href !== '#/' && hash.startsWith(href)) ? 'on' : '' }, label);
   topEl.replaceChildren(...[
     h('a', { class: 'brand', href: '#/' }, logo(), h('span', {}, h('span', { class: 't1' }, 'The Next Level'), h('span', { class: 't2' }, 'Games'))),
-    me ? h('nav', {}, link('#/', 'Games'), link('#/leaders', 'Leaderboards'), link('#/ideas', 'Ideas'), me.isAdmin ? link('#/admin', 'Admin') : null) : h('nav'),
+    me ? h('nav', {}, link('#/', 'Games'), link('#/leaders', 'Leaderboards'), link('#/ideas', 'Ideas'), link('#/novelty', 'Novelty'), me.isAdmin ? link('#/admin', 'Admin') : null) : h('nav'),
     me ? h('span', { class: 'who' }, `${me.name} [${me.id}]`) : null,
     me ? h('button', { class: 'ghost', onclick: async () => { forgetKey(); await api('/api/logout', {}); me = null; route(); } }, 'Log out') : null,
   ].filter(Boolean));
@@ -815,6 +815,94 @@ async function renderAdmin() {
     log);
 }
 
+
+// ---------- novelty: Cache Opener ----------
+async function renderNovelty() {
+  app.replaceChildren(h('h1', {}, 'Novelty games'),
+    h('p', { class: 'muted' }, 'Just for fun. Always open, and nothing here touches any score or points board.'),
+    h('div', { class: 'cards' },
+      h('a', { class: 'card', href: '#/novelty/cache' }, h('h3', {}, 'Cache Opener'),
+        h('p', { class: 'muted small' }, 'Open Ranked War caches: 10 opens a week of each cache. Show off your best pulls and vote for the Degen of the Week.'),
+        h('span', { class: 'badge live' }, 'Always open'))));
+}
+
+const QUALITY = { yellow: 'Yellow', orange: 'Orange', red: 'Red' };
+function weaponCard(p, actions) {
+  const img = p.itemId ? h('img', { src: `https://www.torn.com/images/items/${p.itemId}/large.png`, alt: p.weapon, loading: 'lazy', referrerpolicy: 'no-referrer' }) : null;
+  if (img) img.addEventListener('error', () => img.remove());
+  return h('div', { class: `wcard q-${p.quality}` },
+    h('div', { class: 'wpic' }, img, img ? null : h('span', { class: 'wfallback' }, p.weapon)),
+    h('div', { class: 'wstats' }, h('span', {}, `✶ ${p.dmg.toFixed(2)}`), h('span', {}, `⌖ ${p.acc.toFixed(2)}`)),
+    h('div', { class: 'wname' }, p.weapon),
+    h('div', { class: 'muted small' }, `${QUALITY[p.quality]} · ${p.cacheName}`),
+    h('ul', { class: 'wbonus' }, ...p.bonuses.map((b) => h('li', {}, `${b.name} ${b.value}${b.unit.startsWith('%') ? '' : ' '}${b.unit}`))),
+    actions || null);
+}
+
+async function renderCache() {
+  let st = await api('/api/novelty/cache');
+  let tab = 'open';
+  let last = null;
+  const msg = h('div', { class: 'msg' });
+  const body = h('div');
+  async function act(path) {
+    try { st = await api(path, {}); msg.textContent = ''; } catch (ex) { msg.className = 'msg err'; msg.textContent = ex.message; }
+    draw();
+  }
+  async function open(c) {
+    try {
+      const r = await api('/api/novelty/cache/open', { cache: c });
+      last = r.pull; msg.textContent = '';
+      st = await api('/api/novelty/cache');
+    } catch (ex) { msg.className = 'msg err'; msg.textContent = ex.message; }
+    draw();
+  }
+  const showBtn = (p) => (p.canDisplay ? h('button', { class: 'small', onclick: () => act(`/api/novelty/cache/${p.id}/display`) }, 'Display it') : null);
+  const badge = (p) => (p.displayed ? h('span', { class: 'badge live' }, `Displayed · ${p.votes} vote${p.votes === 1 ? '' : 's'}`) : null);
+  async function drawLeaders() {
+    const l = await api('/api/novelty/cache/leaders');
+    const tbl = (title, rows, cols) => h('div', { class: 'panel' }, h('h3', {}, title), rows.length ? h('div', { class: 'scroll' }, h('table', {},
+      h('tbody', {}, ...rows.map((r, i) => h('tr', {}, h('td', {}, i + 1), h('td', {}, r.name), ...cols.map((c) => h('td', {}, r[c]))))))) : h('p', { class: 'muted small' }, 'Nobody yet.'));
+    body.replaceChildren(
+      tbl('Degen of the Week crowns', l.degens, ['crowns']),
+      tbl('Rare pulls (red, then orange)', l.reds.map((r) => ({ name: r.name, red: r.red, orange: r.orange })), ['red', 'orange']),
+      tbl('Votes received', l.votes, ['votes']), tbl('Most caches opened', l.opens, ['opens']));
+  }
+  function draw() {
+    const tabs = h('div', { class: 'tabs' }, ...[['open', 'Open caches'], ['mine', `My pulls (${st.mine.length})`], ['show', 'This week’s showcase'], ['lead', 'Leaderboards']]
+      .map(([id, label]) => h('button', { class: tab === id ? 'on' : '', onclick: () => { tab = id; draw(); } }, label)));
+    let content;
+    if (tab === 'open') {
+      content = h('div', {},
+        h('div', { class: 'cards' }, ...Object.entries(st.caches).map(([id, name]) => h('div', { class: 'card' }, h('h3', {}, name),
+          h('p', { class: 'muted small' }, `${st.remaining[id]} of ${st.weeklyOpens} opens left this week`),
+          h('button', { disabled: st.remaining[id] <= 0 ? '' : null, onclick: () => open(id) }, 'Open')))),
+        last ? h('div', { class: 'panel center' }, h('h3', {}, 'You pulled'), weaponCard(last, showBtn(last))) : null,
+        h('p', { class: 'muted small' }, 'Opens reset every Monday (TCT). Odds are hidden. Every pull is saved in My pulls, but only pulls from this week can be displayed.'));
+    } else if (tab === 'mine') {
+      content = st.mine.length ? h('div', { class: 'wgrid' }, ...st.mine.map((p) => weaponCard(p, h('div', { class: 'row' }, badge(p), showBtn(p), h('span', { class: 'muted small' }, p.week)))))
+        : h('p', { class: 'muted' }, 'No pulls yet. Open a cache!');
+    } else if (tab === 'show') {
+      const champ = st.winners.find((w) => !w.current);
+      content = h('div', {},
+        champ ? h('div', { class: 'panel center' }, h('h3', {}, `Last week’s Degen: ${champ.owner}`), weaponCard(champ, h('span', { class: 'badge done' }, `${champ.votes} votes`))) : null,
+        st.feed.length ? h('div', { class: 'wgrid' }, ...st.feed.map((p, i) => weaponCard(p, h('div', { class: 'row' }, i === 0 && p.votes > 0 ? h('span', { class: 'badge done' }, 'Leading') : null,
+          h('span', { class: 'muted small' }, `by ${p.owner}`),
+          p.ownerId === me.id ? h('span', { class: 'muted small' }, `${p.votes} votes`) : h('button', { class: p.voted ? 'small' : 'ghost small', onclick: () => act(`/api/novelty/cache/${p.id}/vote`) }, p.voted ? `Voted (${p.votes})` : `Vote (${p.votes})`)))))
+          : h('p', { class: 'muted' }, 'Nothing displayed yet this week. Display one of your pulls!'));
+    }
+    if (tab === 'lead') { content = h('div'); body.replaceChildren(tabs, msg, content); drawLeaders().then(() => body.prepend(tabs, msg)).catch((ex) => { msg.className = 'msg err'; msg.textContent = ex.message; }); return; }
+    body.replaceChildren(tabs, msg, content);
+  }
+  app.replaceChildren(h('a', { href: '#/novelty' }, '← Novelty'), h('h1', {}, 'Cache Opener'),
+    h('p', { class: 'muted' }, 'Ranked War caches, just for fun. No points. Most-voted display each week is crowned Degen of the Week.'),
+    body, me.isAdmin ? h('p', {}, h('button', { class: 'ghost small', onclick: async () => {
+      if (prompt('Type CLEAR to delete every cache pull and vote') !== 'CLEAR') return;
+      try { await api('/api/admin/novelty/clear', { confirm: 'CLEAR' }); st = await api('/api/novelty/cache'); last = null; draw(); } catch (ex) { msg.textContent = ex.message; }
+    } }, 'Admin: clear all cache pulls')) : null);
+  draw();
+}
+
 // ---------- routing ----------
 const routes = {
   '#/': renderHome,
@@ -827,6 +915,8 @@ const routes = {
   '#/admin/players': renderPlayersAdmin,
   '#/admin/ideas': renderIdeasAdmin,
   '#/ideas': renderIdeas,
+  '#/novelty': renderNovelty,
+  '#/novelty/cache': renderCache,
   '#/play/wordsearch': renderWordsearch,
   '#/play/riddle': renderRiddle,
   '#/play/wordle': renderWordle,

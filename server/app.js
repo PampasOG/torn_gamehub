@@ -9,6 +9,7 @@ const { createAuth } = require('./auth');
 const { createService } = require('./service');
 const { createRiddles } = require('./riddles');
 const { createIdeas } = require('./ideas');
+const { createCache } = require('./cache');
 const { createWordleWords } = require('./wordlewords');
 const { UserError } = require('./games/wordle');
 const schedule = require('./schedule');
@@ -25,7 +26,7 @@ function createApp({ db, content, fetchImpl = fetch, now = Date.now }) {
         defaultSrc: ["'self'"],
         scriptSrc: ["'self'"],
         styleSrc: ["'self'"],
-        imgSrc: ["'self'", 'data:'],
+        imgSrc: ["'self'", 'data:', 'https://www.torn.com'],
         connectSrc: ["'self'"],
         objectSrc: ["'none'"],
         frameAncestors: ["'none'"],
@@ -41,6 +42,7 @@ function createApp({ db, content, fetchImpl = fetch, now = Date.now }) {
   const riddles = createRiddles({ db, now });
   const words = createWordleWords({ db, now });
   const ideas = createIdeas({ db, now });
+  const cache = createCache({ db, now });
   app.use(auth.loadUser);
 
   // Block cross-site POSTs (the session cookie is also SameSite=Lax).
@@ -70,6 +72,8 @@ function createApp({ db, content, fetchImpl = fetch, now = Date.now }) {
         throw new torn.TornError('Sorry, these games are only open to approved factions.', 403);
       }
       auth.login(profile, req, res);
+      // Weapon picture ids (public item list). The key is used for this one call only and never stored.
+      if (!cache.hasIds()) torn.fetchItems(key, fetchImpl).then((items) => cache.saveItems(items)).catch(() => {});
       res.json({ user: { id: profile.id, name: profile.name, factionName: profile.factionName } });
     } catch (e) {
       next(e);
@@ -113,6 +117,23 @@ function createApp({ db, content, fetchImpl = fetch, now = Date.now }) {
     if (!req.body || req.body.confirm !== 'CLEAR') return res.status(400).json({ error: 'Type CLEAR to confirm.' });
     const removed = svc.clearPlayer(idOf(req));
     res.json({ removed, players: svc.players() });
+  });
+
+  // ----- novelty: Cache Opener (no effect on any score) -----
+  const idArg = (req) => idOf(req);
+  const cacheState = (req) => ({ remaining: cache.remaining(req.user.id), caches: cache.CACHES, weeklyOpens: cache.WEEKLY_OPENS, week: weekStart(now()),
+    mine: cache.mine(req.user), feed: cache.feed(req.user), winners: cache.winners(req.user) });
+  app.get('/api/novelty/cache', needUser, (req, res) => res.json(cacheState(req)));
+  app.post('/api/novelty/cache/open', needUser, (req, res) => {
+    const pull = cache.open(req.user, String((req.body && req.body.cache) || ''));
+    res.json({ pull: cache.mine(req.user, 1)[0], remaining: cache.remaining(req.user.id), id: pull.id });
+  });
+  app.post('/api/novelty/cache/:id/display', needUser, (req, res) => { cache.display(req.user, idArg(req)); res.json(cacheState(req)); });
+  app.post('/api/novelty/cache/:id/vote', needUser, (req, res) => { cache.vote(req.user, idArg(req)); res.json(cacheState(req)); });
+  app.get('/api/novelty/cache/leaders', needUser, (_req, res) => res.json(cache.leaders()));
+  app.post('/api/admin/novelty/clear', auth.requireAdmin, (req, res) => {
+    if (!req.body || req.body.confirm !== 'CLEAR') return res.status(400).json({ error: 'Type CLEAR to confirm.' });
+    cache.clearAll(); res.json({ ok: true });
   });
 
   // ----- ideas and requests -----
