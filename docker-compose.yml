@@ -1,0 +1,11 @@
+services:
+  torn-games:
+    build: .
+    container_name: torn-games
+    restart: unless-stopped
+    env_file: .env
+    user: "1000:1000"
+    ports:
+      - "127.0.0.1:3000:3000"   # only reachable from this machine; Tailscale Funnel publishes it
+    volumes:
+      - ./data:/data

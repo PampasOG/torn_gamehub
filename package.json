@@ -1,0 +1,25 @@
+{
+  "name": "torn-games",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Daily puzzle games and leaderboards for a Torn City faction",
+  "type": "commonjs",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test test/*.test.js",
+    "build-content": "node scripts/build-content.js",
+    "validate-content": "node scripts/validate-content.js"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "better-sqlite3": "^11.5.0",
+    "cookie-parser": "^1.4.7",
+    "express": "^4.21.0",
+    "express-rate-limit": "^7.4.0",
+    "helmet": "^8.0.0"
+  },
+  "devDependencies": {
+    "word-list": "^4.1.0"
+  }
+}

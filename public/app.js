@@ -1,0 +1,557 @@
+'use strict';
+// Plain JS single page app. All dynamic text goes through textContent (h() helper) so names can never inject HTML.
+const app = document.getElementById('app');
+const topEl = document.getElementById('top');
+let me = null;
+let skew = 0; // server time minus local time
+let timers = [];
+let cleanups = [];
+
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v === false || v == null) continue;
+    if (k === 'class') el.className = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) {
+    if (kid == null || kid === false) continue;
+    el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+
+async function api(path, body) {
+  const res = await fetch(path, {
+    method: body === undefined ? 'GET' : 'POST',
+    headers: body === undefined ? {} : { 'content-type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+    credentials: 'same-origin',
+  });
+  let data = {};
+  try { data = await res.json(); } catch (e) { /* empty */ }
+  if (res.status === 401 && me) { me = null; route(); }
+  if (!res.ok) { const e = new Error(data.error || 'Request failed'); e.status = res.status; throw e; }
+  return data;
+}
+
+const now = () => Date.now() + skew;
+const pad = (n) => String(n).padStart(2, '0');
+function tct(ms) { const d = new Date(ms); return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())} TCT`; }
+function local(ms) { return new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
+function countdown(el, target, onZero) {
+  const tick = () => {
+    const s = Math.max(0, Math.floor((target - now()) / 1000));
+    el.textContent = `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
+    if (s === 0 && onZero) { onZero(); onZero = null; }
+  };
+  tick();
+  timers.push(setInterval(tick, 1000));
+}
+function listen(target, type, fn) { target.addEventListener(type, fn); cleanups.push(() => target.removeEventListener(type, fn)); }
+
+const SVGNS = 'http://www.w3.org/2000/svg';
+function svg(tag, attrs, ...kids) {
+  const el = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, v);
+  kids.forEach((k) => el.append(k));
+  return el;
+}
+function logo() {
+  return svg('svg', { viewBox: '0 0 46 30', 'aria-hidden': 'true' },
+    svg('path', { d: 'M2 15 L22 2 L22 10 L40 10 L40 20 L22 20 L22 28 Z', fill: '#e02a22' }),
+    svg('path', { d: 'M27 12 L37 18 M37 12 L27 18', stroke: '#fff', 'stroke-width': '3', 'stroke-linecap': 'round' }));
+}
+function anvil() {
+  return svg('svg', { class: 'anvil', viewBox: '0 0 120 70', 'aria-hidden': 'true' },
+    svg('path', { d: 'M10 14 H84 Q100 14 112 8 Q108 28 88 32 H78 L72 44 H88 V56 H32 V44 H48 L42 32 H34 Q14 30 10 14 Z', fill: '#2b2424', stroke: '#e02a22', 'stroke-width': '3', 'stroke-linejoin': 'round' }),
+    svg('path', { d: 'M20 18 H80', stroke: '#ff8a3d', 'stroke-width': '2', opacity: '.8' }));
+}
+
+function header() {
+  const hash = location.hash || '#/';
+  const link = (href, label) => h('a', { href, class: hash === href || (href !== '#/' && hash.startsWith(href)) ? 'on' : '' }, label);
+  topEl.replaceChildren(
+    h('a', { class: 'brand', href: '#/' }, logo(), h('span', {}, h('span', { class: 't1' }, 'The Next Level'), h('span', { class: 't2' }, 'Forge Games'))),
+    me ? h('nav', {}, link('#/', 'Games'), link('#/leaders', 'Leaderboards'), me.isAdmin ? link('#/admin', 'Admin') : null) : h('nav'),
+    me ? h('span', { class: 'who' }, `${me.name} [${me.id}]`) : null,
+    me ? h('button', { class: 'ghost', onclick: async () => { await api('/api/logout', {}); me = null; route(); } }, 'Log out') : null,
+  );
+}
+
+// ---------- login ----------
+function renderLogin() {
+  const err = h('p', { class: 'err' });
+  const input = h('input', { type: 'password', autocomplete: 'off', placeholder: 'Your 16 character Torn API key', maxlength: '16', spellcheck: 'false' });
+  const form = h('form', {
+    onsubmit: async (e) => {
+      e.preventDefault();
+      err.textContent = '';
+      try {
+        await api('/api/login', { apiKey: input.value.trim() });
+        input.value = '';
+        await boot();
+      } catch (ex) { err.textContent = ex.message; }
+    },
+  }, input, h('div', { class: 'row' }, h('button', { type: 'submit' }, 'Log in')), err);
+  app.replaceChildren(h('div', { class: 'panel hero' }, anvil(),
+    h('h1', {}, 'Forge ', h('span', { class: 'r' }, 'Games')),
+    h('p', {}, 'Daily Torn puzzles with a faction leaderboard. Log in with a Torn API key so we know who you are.'),
+    h('div', { style: null }, form),
+    h('p', { class: 'muted small' }, 'Create a key at torn.com → Preferences → API Keys. A Public Only key is enough. ',
+      'Your key is sent to Torn once to read your name and faction. It is never saved or logged here, and you can delete the key in Torn whenever you like.')));
+}
+
+// ---------- home ----------
+async function renderHome() {
+  const { games, serverTime } = await api('/api/games');
+  skew = serverTime - Date.now();
+  const cards = games.map((g) => {
+    const live = g.state === 'live';
+    const p = g.play;
+    let status = null;
+    if (g.stub) status = h('span', { class: 'badge' }, 'Coming soon');
+    else if (g.state === 'empty') status = h('span', { class: 'badge warn' }, 'Not added yet');
+    else if (g.state === 'not_started') status = h('span', { class: 'badge' }, 'Launching soon');
+    else if (p && p.solved) status = h('span', { class: 'badge done' }, p.counted ? `Done: #${p.rank}, +${p.points + p.bonusPoints} pts` : 'Done (no points this week)');
+    else if (p && p.failed) status = h('span', { class: 'badge fail' }, 'Failed today');
+    else if (p) status = h('span', { class: 'badge live' }, 'In progress');
+    else status = h('span', { class: 'badge live' }, 'Live now');
+    const timer = h('span', { class: 'muted small' });
+    if (!g.stub) {
+      timer.append(live ? 'Next puzzle in ' : 'Opens in ');
+      const t = h('b'); timer.append(t);
+      countdown(t, g.nextReleaseAt, () => renderHome());
+    }
+    return h(live ? 'a' : 'div', { class: `card${g.stub ? ' stub' : ''}`, href: live ? `#/play/${g.id}` : null },
+      h('div', { class: 'row' }, h('h3', {}, g.name), status),
+      h('div', { class: 'muted' }, g.blurb),
+      !g.stub ? h('div', { class: 'small' }, `New puzzle daily at ${tct(g.releasedAt || g.nextReleaseAt)} (${local(g.releasedAt || g.nextReleaseAt)} your time)`) : null,
+      g.weekAlreadyScored && live ? h('div', { class: 'small' }, 'You already scored in this game this week. Replays still count towards the monthly board.') : null,
+      timer);
+  });
+  app.replaceChildren(
+    h('div', { class: 'panel' }, h('h1', {}, `Welcome, ${me.name}`),
+      h('p', { class: 'muted' }, 'Fastest finisher of each puzzle earns 10 points, then 6, 3 and 1 for everyone else. Only your first finish per game each week scores.')),
+    h('div', { class: 'cards' }, cards));
+}
+
+// ---------- wordle ----------
+async function renderWordle() {
+  let v = await api('/api/games/wordle');
+  let typed = '';
+  const msg = h('div', { class: 'msg' });
+  const board = h('div', { class: 'board' });
+  const kb = h('div', { class: 'kb' });
+  const footer = h('div', { class: 'msg muted small' });
+
+  function draw() {
+    board.replaceChildren(...Array.from({ length: v.maxGuesses }, (_, r) => {
+      const g = v.guesses[r];
+      const isTyping = !g && r === v.guesses.length && !over();
+      return h('div', { class: 'r' }, ...Array.from({ length: 5 }, (_, c) => {
+        if (g) return h('div', { class: `tile ${g.pattern[c]}` }, g.word[c]);
+        const ch = isTyping ? typed[c] : '';
+        return h('div', { class: `tile${ch ? ' f' : ''}` }, ch || '');
+      }));
+    }));
+    const best = {};
+    const rank = { a: 1, p: 2, c: 3 };
+    for (const g of v.guesses) [...g.word].forEach((ch, i) => { if (!best[ch] || rank[g.pattern[i]] > rank[best[ch]]) best[ch] = g.pattern[i]; });
+    const rows = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+    kb.replaceChildren(...rows.map((row, i) => h('div', { class: 'kr' },
+      i === 2 ? h('button', { class: 'wide', onclick: () => key('Enter') }, 'Enter') : null,
+      ...[...row].map((ch) => h('button', { class: best[ch] || '', onclick: () => key(ch) }, ch)),
+      i === 2 ? h('button', { class: 'wide', onclick: () => key('Backspace') }, '⌫') : null)));
+    footer.replaceChildren();
+    if (over()) { footer.append('Next puzzle in '); const t = h('b'); footer.append(t); countdown(t, v.nextReleaseAt, () => renderWordle()); }
+  }
+  const over = () => v.solved || v.failed;
+
+  async function key(k) {
+    if (over()) return;
+    if (k === 'Backspace') typed = typed.slice(0, -1);
+    else if (k === 'Enter') return submit();
+    else if (/^[a-z]$/i.test(k) && typed.length < 5) typed += k.toLowerCase();
+    draw();
+  }
+  async function submit() {
+    if (typed.length !== 5) { msg.className = 'msg err'; msg.textContent = 'Five letters needed.'; return; }
+    try {
+      const r = await api('/api/games/wordle/submit', { input: typed });
+      if (!r.ok) { msg.className = 'msg err'; msg.textContent = r.message; board.classList.add('shake'); setTimeout(() => board.classList.remove('shake'), 400); return; }
+      v = { ...v, ...r.view, play: r.play };
+      typed = '';
+      msg.className = 'msg ok';
+      if (r.finished && r.award) {
+        msg.textContent = r.award.counted
+          ? `Solved! You finished #${r.award.rank} and earned ${r.award.points} points.`
+          : 'Solved! You already scored here this week, so no points, but it counts on the monthly board.';
+      } else if (r.failed) { msg.className = 'msg err'; msg.textContent = `Out of guesses. The word was ${(v.answer || '').toUpperCase()}.`; }
+      else msg.textContent = '';
+    } catch (ex) { msg.className = 'msg err'; msg.textContent = ex.message; }
+    draw();
+  }
+  listen(document, 'keydown', (e) => { if (e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' || e.key === 'Backspace' || /^[a-z]$/i.test(e.key)) { e.preventDefault(); key(e.key); } });
+
+  if (v.weekAlreadyScored) { msg.className = 'msg muted'; msg.textContent = 'You already scored in this game this week. Playing still counts on the monthly board.'; }
+  app.replaceChildren(h('div', { class: 'panel' }, h('h2', {}, 'Torn Wordle'), h('p', { class: 'muted small' }, 'Torn themed. Six guesses. Faster finishes earn more points.'), board, msg, kb, footer));
+  draw();
+}
+
+// ---------- unscrambler ----------
+async function renderUnscramble() {
+  let v = await api('/api/games/unscramble');
+  let sel = []; // indexes of tiles chosen
+  const msg = h('div', { class: 'msg' });
+  const box = h('div');
+
+  function tilesFor() { return v.finished ? v.bonus.letters : (v.current ? v.current.letters : []); }
+  function word() { const t = tilesFor(); return sel.map((i) => t[i]).join(''); }
+  function pick(ch) {
+    const t = tilesFor();
+    const i = t.findIndex((x, idx) => x === ch && !sel.includes(idx));
+    if (i >= 0 && sel.length < 5) sel.push(i);
+  }
+  async function submit() {
+    if (sel.length !== 5) { msg.className = 'msg err'; msg.textContent = 'Use exactly five letters.'; return; }
+    try {
+      const r = await api('/api/games/unscramble/submit', { input: word() });
+      v = { ...v, ...r.view, play: r.play };
+      if (!r.ok) { msg.className = 'msg err'; msg.textContent = r.message || 'Not a word.'; }
+      else if (r.bonus) {
+        msg.className = r.correct ? 'msg ok' : 'msg err';
+        msg.textContent = r.correct ? `Bonus found! ${r.bonusAward.points ? `+${r.bonusAward.points} points.` : 'No points this week, but it is on your record.'}` : (r.message || 'Not quite.');
+      } else if (r.finished && r.award) {
+        msg.className = 'msg ok';
+        msg.textContent = r.award.counted ? `All ten done! You finished #${r.award.rank} and earned ${r.award.points} points.` : 'All ten done! You already scored here this week, so no points, but it counts on the monthly board.';
+      } else { msg.className = 'msg ok'; msg.textContent = 'Correct!'; }
+      sel = [];
+    } catch (ex) { msg.className = 'msg err'; msg.textContent = ex.message; }
+    draw();
+  }
+
+  function draw() {
+    const t = tilesFor();
+    const dots = h('div', { class: 'dots' }, ...Array.from({ length: v.total }, (_, i) =>
+      h('div', { class: `dot${i < v.index ? ' d' : ''}${i === v.index && !v.finished ? ' now' : ''}` }, i + 1)));
+    const solved = h('div', { class: 'solved' }, ...v.solved.map((w) => h('span', {}, w)));
+    const answer = h('div', { class: 'answer' }, word().split('').join(' ') || '·');
+    const tiles = h('div', { class: 'tiles' }, ...t.map((ch, i) => h('div', { class: `tile${sel.includes(i) ? ' used' : ''}`, onclick: () => { if (!sel.includes(i) && sel.length < 5) sel.push(i); draw(); } }, ch)));
+    const controls = h('div', { class: 'row', 'data-c': '1' },
+      h('button', { onclick: submit }, 'Submit'),
+      h('button', { class: 'ghost', onclick: () => { sel.pop(); draw(); } }, 'Back'),
+      h('button', { class: 'ghost', onclick: () => { sel = []; draw(); } }, 'Clear'),
+      h('button', { class: 'ghost', onclick: () => { shuffleTiles(); draw(); } }, 'Shuffle'));
+    controls.style.justifyContent = 'center';
+    const parts = [dots, solved];
+    if (!v.finished) {
+      parts.push(h('p', { class: 'muted small' }, `Word ${v.index + 1} of ${v.total}${v.current.extra ? ` — ${v.current.extra} decoy letters mixed in. Find any five letter word.` : ''}`));
+    } else {
+      const b = v.bonus;
+      parts.push(h('h3', {}, 'Bonus round'));
+      parts.push(h('p', { class: 'muted small' }, b.solved ? `Found: ${b.word.toUpperCase()}` : `Fifteen tiles, ten are decoys. Find any five letter word. Tries left: ${b.maxTries - b.tries}.`));
+    }
+    if (v.finished && v.bonus.solved) parts.push(h('p', { class: 'ok msg' }, 'Bonus complete.'));
+    else parts.push(answer, tiles, controls);
+    box.replaceChildren(...parts);
+    if (v.finished) {
+      const f = h('div', { class: 'msg muted small' }, 'Next puzzle in ');
+      const tt = h('b'); f.append(tt); countdown(tt, v.nextReleaseAt, () => renderUnscramble());
+      box.append(f);
+    }
+  }
+  function shuffleTiles() {
+    const t = tilesFor(); sel = [];
+    for (let i = t.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; }
+  }
+  listen(document, 'keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || (v.finished && v.bonus.solved)) return;
+    if (e.key === 'Enter') { e.preventDefault(); submit(); }
+    else if (e.key === 'Backspace') { e.preventDefault(); sel.pop(); draw(); }
+    else if (/^[a-z]$/i.test(e.key)) { e.preventDefault(); pick(e.key.toLowerCase()); draw(); }
+  });
+
+  if (v.weekAlreadyScored) { msg.className = 'msg muted'; msg.textContent = 'You already scored in this game this week. Playing still counts on the monthly board.'; }
+  app.replaceChildren(h('div', { class: 'panel' }, h('h2', {}, 'Unscrambler'),
+    h('p', { class: 'muted small' }, 'Words 1–5 are plain. 6–9 hide 2 decoy letters, word 10 hides 4. Then try the bonus for +5.'), msg, box));
+  draw();
+}
+
+// ---------- word search ----------
+async function renderWordsearch() {
+  let v = await api('/api/games/wordsearch');
+  const msg = h('div', { class: 'msg' });
+  const gridEl = h('div', { class: 'ws' });
+  const list = h('div', { class: 'wl' });
+  const foot = h('div', { class: 'msg muted small' });
+  let start = null, end = null, dragging = false, moved = false, busy = false;
+
+  const lineCells = (a, b) => {
+    if (!a || !b) return [];
+    const dr = b.r - a.r, dc = b.c - a.c;
+    if (!(dr === 0 || dc === 0 || Math.abs(dr) === Math.abs(dc))) return [a];
+    const n = Math.max(Math.abs(dr), Math.abs(dc));
+    return Array.from({ length: n + 1 }, (_, i) => ({ r: a.r + Math.sign(dr) * i, c: a.c + Math.sign(dc) * i }));
+  };
+  const foundSet = () => {
+    const set = new Set();
+    for (const f of v.found) for (const p of lineCells({ r: f.r1, c: f.c1 }, { r: f.r2, c: f.c2 })) set.add(`${p.r},${p.c}`);
+    return set;
+  };
+  function draw() {
+    const fs = foundSet();
+    const sel = new Set(lineCells(start, end).map((p) => `${p.r},${p.c}`));
+    gridEl.style.gridTemplateColumns = `repeat(${v.size}, 1fr)`;
+    gridEl.replaceChildren(...v.grid.flatMap((row, r) => [...row].map((ch, c) => {
+      const k = `${r},${c}`;
+      const cls = fs.has(k) ? 'found' : sel.has(k) ? (end ? 'sel' : 'pre') : '';
+      return h('div', { class: `cell ${cls}`, 'data-r': r, 'data-c': c }, ch);
+    })));
+    const got = new Set(v.found.map((f) => f.word));
+    list.replaceChildren(...v.words.map((w) => h('span', { class: got.has(w) ? 'got' : '' }, w)));
+    foot.replaceChildren();
+    if (v.solved) { foot.append('Next puzzle in '); const t = h('b'); foot.append(t); countdown(t, v.nextReleaseAt, () => renderWordsearch()); }
+  }
+  const cellAt = (e) => {
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    if (!el || !el.dataset || el.dataset.r === undefined) return null;
+    return { r: Number(el.dataset.r), c: Number(el.dataset.c) };
+  };
+  async function commit(a, b) {
+    if (busy) return;
+    busy = true;
+    try {
+      const r = await api('/api/games/wordsearch/submit', { input: { r1: a.r, c1: a.c, r2: b.r, c2: b.c } });
+      v = { ...v, ...r.view, play: r.play };
+      if (!r.ok) { msg.className = 'msg err'; msg.textContent = r.message; }
+      else if (r.finished && r.award) {
+        msg.className = 'msg ok';
+        msg.textContent = r.award.counted ? `All found! You finished #${r.award.rank} and earned ${r.award.points} points.` : 'All found! You already scored here this week, so no points, but it counts on the monthly board.';
+      } else { msg.className = r.correct ? 'msg ok' : 'msg err'; msg.textContent = r.message || (r.correct ? 'Found one!' : 'Not a hidden word.'); }
+    } catch (ex) { msg.className = 'msg err'; msg.textContent = ex.message; }
+    busy = false; start = end = null; draw();
+  }
+  gridEl.addEventListener('pointerdown', (e) => {
+    if (v.solved || busy) return;
+    const p = cellAt(e); if (!p) return;
+    e.preventDefault();
+    if (start && !end) { // second tap
+      if (p.r === start.r && p.c === start.c) { start = null; draw(); return; }
+      end = p; draw(); commit(start, end); return;
+    }
+    start = p; end = null; dragging = true; moved = false; draw();
+  });
+  gridEl.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const p = cellAt(e); if (!p || (end && end.r === p.r && end.c === p.c)) return;
+    if (p.r !== start.r || p.c !== start.c) { moved = true; end = p; draw(); }
+  });
+  listen(document, 'pointerup', () => {
+    if (!dragging) return;
+    dragging = false;
+    if (moved && start && end) commit(start, end);
+  });
+  if (v.weekAlreadyScored) { msg.className = 'msg muted'; msg.textContent = 'You already scored in this game this week. Playing still counts on the monthly board.'; }
+  app.replaceChildren(h('div', { class: 'panel' }, h('h2', {}, 'Torn Word Search'),
+    h('p', { class: 'muted small' }, `Theme: ${v.theme}. Drag across a word, or tap its first and last letter. Words can run in any of 8 directions.`),
+    gridEl, list, msg, foot));
+  draw();
+}
+
+// ---------- riddle ----------
+async function renderRiddle() {
+  let v = await api('/api/games/riddle');
+  const msg = h('div', { class: 'msg' });
+  const box = h('div');
+  const input = h('input', { type: 'text', maxlength: '60', placeholder: 'Your answer', autocomplete: 'off' });
+  async function submit() {
+    const val = input.value.trim();
+    if (!val) return;
+    try {
+      const r = await api('/api/games/riddle/submit', { input: val });
+      v = { ...v, ...r.view, play: r.play };
+      if (r.finished && r.award) {
+        msg.className = 'msg ok';
+        msg.textContent = r.award.counted ? `Correct! You finished #${r.award.rank} and earned ${r.award.points} points.` : 'Correct! You already scored here this week, so no points, but it counts on the monthly board.';
+      } else if (r.failed) { msg.className = 'msg err'; msg.textContent = 'Out of tries.'; }
+      else { msg.className = 'msg err'; msg.textContent = r.message || 'Not quite.'; }
+      input.value = '';
+    } catch (ex) { msg.className = 'msg err'; msg.textContent = ex.message; }
+    draw();
+  }
+  function draw() {
+    const over = v.solved || v.failed;
+    const parts = [h('div', { class: 'riddle' }, v.question)];
+    if (v.hint) parts.push(h('div', { class: 'hint' }, `Hint: ${v.hint}`));
+    else if (v.hasHint && !over) parts.push(h('div', { class: 'muted small msg' }, `A hint unlocks after 3 wrong answers.`));
+    if (!over) {
+      parts.push(h('p', { class: 'muted small msg' }, `Wrong tries: ${v.tries} of ${v.maxTries}`));
+      parts.push(h('form', { onsubmit: (e) => { e.preventDefault(); submit(); } }, input, h('div', { class: 'row', style: null }, h('button', { type: 'submit' }, 'Answer'))));
+    } else {
+      parts.push(h('p', { class: 'msg' }, v.solved ? 'Solved. The answer: ' : 'The answer was: ', h('b', {}, v.answer || '')));
+      const f = h('div', { class: 'msg muted small' }, 'Next puzzle in '); const t = h('b'); f.append(t);
+      countdown(t, v.nextReleaseAt, () => renderRiddle()); parts.push(f);
+    }
+    box.replaceChildren(...parts);
+  }
+  if (v.weekAlreadyScored) { msg.className = 'msg muted'; msg.textContent = 'You already scored in this game this week. Playing still counts on the monthly board.'; }
+  app.replaceChildren(h('div', { class: 'panel' }, h('h2', {}, 'Daily Riddle'), msg, box));
+  draw();
+}
+
+// ---------- leaderboards ----------
+const GAMES4 = [['wordle', 'Wordle'], ['unscramble', 'Unscramble'], ['wordsearch', 'Search'], ['riddle', 'Riddle']];
+async function renderLeaders() {
+  const tabs = [['week', 'Weekly points'], ['month', 'Monthly points'], ['all', 'All-time points'], ['activity', 'Monthly activity'], ['fun', 'Fun boards']];
+  let tab = sessionStorage.getItem('lbTab') || 'week';
+  const body = h('div');
+  const bar = h('div', { class: 'tabs' });
+  function nameCell(r) { return h('td', {}, r.name); }
+  function table(head, rows) {
+    return h('table', {}, h('thead', {}, h('tr', {}, head.map((x, i) => h('th', { class: i > 1 ? 'n' : '' }, x)))), h('tbody', {}, rows));
+  }
+  async function load() {
+    bar.replaceChildren(...tabs.map(([id, label]) => h('button', { class: tab === id ? 'on' : '', onclick: () => { tab = id; sessionStorage.setItem('lbTab', id); load(); } }, label)));
+    body.replaceChildren(h('p', { class: 'muted' }, 'Loading…'));
+    if (['week', 'month', 'all'].includes(tab)) {
+      const d = await api(`/api/leaderboards/points?period=${tab}`);
+      const rows = d.rows.map((r, i) => h('tr', { class: r.id === me.id ? 'me' : '' }, h('td', {}, i + 1), nameCell(r),
+        ...GAMES4.map(([k]) => h('td', { class: 'n' }, r[k])), h('td', { class: 'n' }, r.bonus), h('td', { class: 'n' }, h('b', {}, r.total))));
+      body.replaceChildren(h('div', { class: 'panel' }, h('h2', {}, tab === 'week' ? `Week of ${d.key}` : tab === 'month' ? `Month ${d.key}` : 'All time'),
+        rows.length ? table(['#', 'Player', ...GAMES4.map((x) => x[1]), 'Bonus', 'Total'], rows) : h('p', { class: 'muted' }, 'No points yet.')));
+    } else if (tab === 'activity') {
+      const d = await api('/api/leaderboards/monthly');
+      const g = (u, k, f) => (u.games[k] ? u.games[k][f] : 0);
+      const rows = d.rows.map((u, i) => h('tr', { class: u.id === me.id ? 'me' : '' }, h('td', {}, i + 1), nameCell(u),
+        ...GAMES4.map(([k]) => h('td', { class: 'n' }, `${g(u, k, 'completions')} / ${g(u, k, 'attempts')}`)),
+        h('td', { class: 'n' }, h('b', {}, u.completions)), h('td', { class: 'n' }, u.points)));
+      body.replaceChildren(h('div', { class: 'panel' }, h('h2', {}, `Activity for ${d.month}`),
+        h('p', { class: 'muted small' }, 'Completions / attempts per game. Every finish counts here, even ones that scored no weekly points.'),
+        rows.length ? table(['#', 'Player', ...GAMES4.map((x) => `${x[1]} (done / tries)`), 'Total done', 'Points'], rows) : h('p', { class: 'muted' }, 'Nothing yet.')));
+    } else {
+      const d = await api('/api/leaderboards/fun');
+      const board = (title, rows, fmt) => h('div', { class: 'panel' }, h('h3', {}, title),
+        rows.length ? table(['#', 'Player', ''], rows.map((r, i) => h('tr', {}, h('td', {}, i + 1), h('td', {}, r.name), h('td', { class: 'n' }, fmt(r))))) : h('p', { class: 'muted small' }, 'No data yet.'));
+      const secs = (r) => `${Number(r.value).toFixed(1)}s`;
+      body.replaceChildren(h('div', { class: 'grid2' },
+        ...GAMES4.map(([k, label]) => board(`Fastest ${label}`, d.fastest[k], secs)),
+        board('Fewest guesses (avg, 3+ wins)', d.fewestGuesses, (r) => r.value), board('Most completions', d.mostCompletions, (r) => r.value),
+        board('Bonus hunters', d.bonusHunters, (r) => r.value), board('Daily streak', d.streaks, (r) => `${r.value} (best ${r.best})`)));
+    }
+  }
+  app.replaceChildren(bar, body);
+  await load();
+}
+
+// ---------- admin ----------
+function adminTabs(active) {
+  return h('div', { class: 'tabs' },
+    h('button', { class: active === 'flags' ? 'on' : '', onclick: () => { location.hash = '#/admin'; } }, 'Anti-cheat'),
+    h('button', { class: active === 'riddles' ? 'on' : '', onclick: () => { location.hash = '#/admin/riddles'; } }, 'Riddles'));
+}
+
+async function renderRiddlesAdmin() {
+  let data = await api('/api/admin/riddles');
+  let editing = null;
+  const msg = h('div', { class: 'msg' });
+  const body = h('div');
+  const q = h('textarea', { placeholder: 'Riddle text', maxlength: '600' });
+  const ans = h('input', { type: 'text', placeholder: 'Accepted answers, separated by ;' });
+  const hint = h('input', { type: 'text', placeholder: 'Hint (optional, shown after 3 wrong answers)' });
+  const bulk = h('textarea', { placeholder: 'One per line:  question ||| answer1 ; answer2 ||| hint' });
+  const fail = (ex) => { msg.className = 'msg err'; msg.textContent = ex.message; };
+  async function call(path, method, payload) {
+    const res = await fetch(path, { method, headers: { 'content-type': 'application/json' }, body: payload ? JSON.stringify(payload) : undefined, credentials: 'same-origin' });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(d.error || 'Request failed');
+    return d;
+  }
+  async function save() {
+    try {
+      const payload = { question: q.value.trim(), answers: ans.value, hint: hint.value.trim() };
+      data = editing ? await call(`/api/admin/riddles/${editing}`, 'PUT', payload) : await api('/api/admin/riddles', payload);
+      editing = null; q.value = ans.value = hint.value = '';
+      msg.className = 'msg ok'; msg.textContent = 'Saved.';
+    } catch (ex) { fail(ex); }
+    draw();
+  }
+  async function act(fn) { try { data = await fn(); msg.textContent = ''; } catch (ex) { fail(ex); } draw(); }
+  function draw() {
+    const fmt = (ms) => new Date(ms).toISOString().slice(0, 10);
+    const rows = data.riddles.map((r, i) => h('tr', {},
+      h('td', {}, fmt(r.releaseAt)),
+      h('td', {}, h('span', { class: `badge ${r.status === 'live' ? 'live' : r.status === 'past' ? '' : 'warn'}` }, r.status)),
+      h('td', {}, r.question), h('td', {}, r.answers.join(' ; ')),
+      h('td', {}, h('div', { class: 'actions' },
+        h('button', { class: 'ghost small', onclick: () => { editing = r.id; q.value = r.question; ans.value = r.answers.join(' ; '); hint.value = r.hint; draw(); q.focus(); } }, 'Edit'),
+        r.projected ? h('button', { class: 'ghost small', disabled: i === 0 ? '' : null, onclick: () => act(() => api(`/api/admin/riddles/${r.id}/move`, { dir: 'up' })) }, '↑') : null,
+        r.projected ? h('button', { class: 'ghost small', onclick: () => act(() => api(`/api/admin/riddles/${r.id}/move`, { dir: 'down' })) }, '↓') : null,
+        !r.projected ? null : h('button', { class: 'ghost small', onclick: () => { if (confirm('Delete this riddle?')) act(() => call(`/api/admin/riddles/${r.id}`, 'DELETE')); } }, 'Delete')))));
+    body.replaceChildren(
+      data.upcoming < 7 ? h('p', { class: 'err' }, `Only ${data.upcoming} riddle${data.upcoming === 1 ? '' : 's'} queued ahead. Add more so no day is left empty.`) : h('p', { class: 'muted small' }, `${data.upcoming} riddles queued ahead. Last one releases ${data.lastRelease ? fmt(data.lastRelease) : 'n/a'}.`),
+      h('div', { class: 'panel scroll' }, data.riddles.length ? h('table', {}, h('thead', {}, h('tr', {}, ['Release', 'Status', 'Riddle', 'Answers', ''].map((x) => h('th', {}, x)))), h('tbody', {}, rows)) : h('p', { class: 'muted' }, 'No riddles yet.')),
+      h('div', { class: 'panel' }, h('h3', {}, editing ? 'Edit riddle' : 'Add a riddle'),
+        h('label', {}, 'Riddle'), q, h('label', {}, 'Answers'), ans, h('label', {}, 'Hint'), hint,
+        h('div', { class: 'row' }, h('button', { onclick: save }, editing ? 'Save changes' : 'Add riddle'),
+          editing ? h('button', { class: 'ghost', onclick: () => { editing = null; q.value = ans.value = hint.value = ''; draw(); } }, 'Cancel') : null)),
+      h('div', { class: 'panel' }, h('h3', {}, 'Bulk add'), bulk,
+        h('div', { class: 'row' }, h('button', { onclick: async () => {
+          try { const r = await api('/api/admin/riddles/bulk', { text: bulk.value }); data = r; bulk.value = ''; msg.className = 'msg ok'; msg.textContent = `Added ${r.added != null ? r.added : 'them'}.`; } catch (ex) { fail(ex); }
+          draw(); } }, 'Add all'))));
+  }
+  app.replaceChildren(h('h1', {}, 'Admin'), adminTabs('riddles'), msg, body);
+  draw();
+}
+
+async function renderAdmin() {
+  const d = await api('/api/admin/flags');
+  const log = h('div');
+  async function showLog(id, name) {
+    const r = await api(`/api/admin/user/${id}`);
+    log.replaceChildren(h('div', { class: 'panel' }, h('h3', {}, `Recent submissions: ${name}`),
+      h('table', {}, h('thead', {}, h('tr', {}, ['When (TCT)', 'Game', 'Day', 'Input', 'Result'].map((x) => h('th', {}, x)))),
+        h('tbody', {}, r.log.map((a) => h('tr', {}, h('td', {}, new Date(a.ts).toISOString().replace('T', ' ').slice(0, 19)), h('td', {}, a.game), h('td', {}, a.day), h('td', {}, a.input), h('td', {}, a.correct === 1 ? 'ok' : a.correct === 0 ? 'wrong' : 'rejected')))))));
+    log.scrollIntoView();
+  }
+  const link = (r) => h('a', { href: '#', onclick: (e) => { e.preventDefault(); showLog(r.id, r.name); } }, r.name);
+  const sec = (title, note, head, rows) => h('div', { class: 'panel' }, h('h3', {}, title), h('p', { class: 'muted small' }, note),
+    rows.length ? h('table', {}, h('thead', {}, h('tr', {}, head.map((x) => h('th', {}, x)))), h('tbody', {}, rows)) : h('p', { class: 'muted small' }, 'Nothing flagged.'));
+  app.replaceChildren(
+    h('h1', {}, 'Admin'), adminTabs('flags'),
+    h('p', { class: 'muted small' }, 'These are signals, not proof. Fast times can be genuine and shared IPs can be family or a faction hall. Click a name for their submission log.'),
+    sec('Suspiciously fast finishes', `Under ${d.thresholds.wordle}s Wordle, ${d.thresholds.unscramble}s Unscramble, ${d.thresholds.wordsearch}s Search, ${d.thresholds.riddle}s Riddle from first opening the puzzle.`,
+      ['Player', 'Game', 'Day', 'Seconds', 'Tries'], d.fast.map((r) => h('tr', {}, h('td', {}, link(r)), h('td', {}, r.game), h('td', {}, r.day), h('td', {}, r.seconds.toFixed(1)), h('td', {}, r.attempts)))),
+    sec('Several players on one network', 'Same hashed IP used by more than one account.', ['Players', 'Accounts'], d.sharedIp.map((r) => h('tr', {}, h('td', {}, r.players), h('td', {}, r.n)))),
+    sec('Heavy guessing', '25+ misses on one puzzle (looks like brute forcing).', ['Player', 'Game', 'Day', 'Submissions', 'Misses'], d.heavy.map((r) => h('tr', {}, h('td', {}, link(r)), h('td', {}, r.game), h('td', {}, r.day), h('td', {}, r.submissions), h('td', {}, r.misses)))),
+    sec('Wordle in one guess, repeatedly', 'Solved on the first guess two or more times.', ['Player', 'Times'], d.oneShot.map((r) => h('tr', {}, h('td', {}, link(r)), h('td', {}, r.n)))),
+    log);
+}
+
+// ---------- routing ----------
+const routes = {
+  '#/': renderHome,
+  '#/leaders': renderLeaders,
+  '#/admin': renderAdmin,
+  '#/admin/riddles': renderRiddlesAdmin,
+  '#/play/wordsearch': renderWordsearch,
+  '#/play/riddle': renderRiddle,
+  '#/play/wordle': renderWordle,
+  '#/play/unscramble': renderUnscramble,
+};
+async function route() {
+  timers.forEach(clearInterval); timers = [];
+  cleanups.forEach((f) => f()); cleanups = [];
+  header();
+  if (!me) return renderLogin();
+  const fn = routes[location.hash || '#/'] || renderHome;
+  try { await fn(); } catch (ex) { app.replaceChildren(h('div', { class: 'panel' }, h('p', { class: 'err' }, ex.message), h('a', { href: '#/' }, 'Back to games'))); }
+}
+async function boot() {
+  const r = await api('/api/me');
+  me = r.user; skew = r.serverTime - Date.now();
+  await route();
+}
+window.addEventListener('hashchange', route);
+boot().catch((e) => { app.textContent = e.message; });

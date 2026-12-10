@@ -1,0 +1,14 @@
+{
+  "themes": [
+    { "name": "Stats and Bars", "words": ["STRENGTH", "DEFENSE", "SPEED", "DEXTERITY", "ENERGY", "NERVE", "HAPPY", "LIFE", "TRAINING", "LEVEL", "BOOSTER", "STACKING", "EDUCATION", "WORKING", "TRAVEL", "BATTLE"] },
+    { "name": "Places and Travel", "words": ["MEXICO", "CAYMAN", "CANADA", "HAWAII", "ARGENTINA", "JAPAN", "CHINA", "DUBAI", "AFRICA", "AIRPORT", "FLIGHT", "ABROAD", "TRAVEL", "PASSPORT", "ISLAND", "BRITAIN"] },
+    { "name": "Crimes", "words": ["BURGLARY", "HUSTLING", "DISPOSAL", "CRACKING", "FORGERY", "SCAMMING", "SKIMMING", "GRAFFITI", "SHOPLIFTING", "BOOTLEGGING", "ARSON", "FRAUD", "THIEF", "HEIST", "BUST", "BAIL"] },
+    { "name": "Drugs and Medical", "words": ["CANNABIS", "ECSTASY", "KETAMINE", "OPIUM", "SHROOMS", "VICODIN", "XANAX", "SPEED", "OVERDOSE", "REHAB", "ADDICTION", "HOSPITAL", "REVIVE", "MEDICAL", "PILLS", "NURSE"] },
+    { "name": "Casino", "words": ["POKER", "BLACKJACK", "ROULETTE", "SLOTS", "CRAPS", "BACCARAT", "KENO", "LOTTERY", "BOOKIE", "WHEEL", "JACKPOT", "CASINO", "CHIPS", "GAMBLE", "DEALER", "SPIN"] },
+    { "name": "Faction and War", "words": ["RESPECT", "CHAIN", "TERRITORY", "ARMORY", "RANKED", "RAID", "ASSIST", "HOSPITAL", "REVIVE", "ATTACK", "BOUNTY", "LEADER", "MEMBER", "FACTION", "ENEMY", "ALLIES"] },
+    { "name": "Flowers", "words": ["DAHLIA", "ORCHID", "PEONY", "CROCUS", "HEATHER", "EDELWEISS", "CEIBO", "VIOLET", "BLOSSOM", "CHERRY", "BANANA", "TRIBULUS", "AFRICAN", "FLOWER", "BOUQUET", "PETAL"] },
+    { "name": "Plushies", "words": ["SHEEP", "TEDDY", "KITTEN", "JAGUAR", "WOLVERINE", "NESSIE", "MONKEY", "CHAMOIS", "PANDA", "LION", "CAMEL", "STINGRAY", "PLUSHIE", "PLUSH", "BEAR", "COLLECT"] },
+    { "name": "Weapons", "words": ["GLOCK", "BERETTA", "MAGNUM", "TAVOR", "SKORPION", "MINIGUN", "KATANA", "DAGGER", "SCIMITAR", "NUNCHAKU", "TASER", "CROWBAR", "GRENADE", "SHOTGUN", "SNIPER", "RIFLE", "PISTOL", "SWORD", "KNIFE"] },
+    { "name": "Economy", "words": ["BAZAAR", "MARKET", "STOCKS", "POINTS", "MERITS", "AWARDS", "HONORS", "MEDALS", "AUCTION", "TRADE", "MUSEUM", "PROPERTY", "COMPANY", "MONEY", "BANKING", "VAULT"] }
+  ]
+}
