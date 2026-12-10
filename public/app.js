@@ -72,35 +72,57 @@ function anvil() {
 function header() {
   const hash = location.hash || '#/';
   const link = (href, label) => h('a', { href, class: hash === href || (href !== '#/' && hash.startsWith(href)) ? 'on' : '' }, label);
-  topEl.replaceChildren(
+  topEl.replaceChildren(...[
     h('a', { class: 'brand', href: '#/' }, logo(), h('span', {}, h('span', { class: 't1' }, 'The Next Level'), h('span', { class: 't2' }, 'Forge Games'))),
     me ? h('nav', {}, link('#/', 'Games'), link('#/leaders', 'Leaderboards'), me.isAdmin ? link('#/admin', 'Admin') : null) : h('nav'),
     me ? h('span', { class: 'who' }, `${me.name} [${me.id}]`) : null,
-    me ? h('button', { class: 'ghost', onclick: async () => { await api('/api/logout', {}); me = null; route(); } }, 'Log out') : null,
-  );
+    me ? h('button', { class: 'ghost', onclick: async () => { forgetKey(); await api('/api/logout', {}); me = null; route(); } }, 'Log out') : null,
+  ].filter(Boolean));
 }
 
 // ---------- login ----------
-function renderLogin() {
-  const err = h('p', { class: 'err' });
+const KEY_STORE = 'tg_saved_key';
+function savedKey() { try { return localStorage.getItem(KEY_STORE) || ''; } catch (e) { return ''; } }
+function saveKey(k) { try { localStorage.setItem(KEY_STORE, k); } catch (e) { /* storage blocked */ } }
+function forgetKey() { try { localStorage.removeItem(KEY_STORE); } catch (e) { /* ignore */ } }
+
+function disclosure() {
+  const rows = [
+    ['Data storage', 'Persistent. Your Torn name, player ID, faction and game results are kept on our server for the leaderboards. Submissions are logged with a one-way hash of your IP address for anti-cheat. Ask an admin if you want your data removed.'],
+    ['Data sharing', 'Faction. Your name and scores show on the leaderboards to other logged-in players. Admins can review submission logs for anti-cheat. Nothing is shared outside the hub.'],
+    ['Purpose of use', 'Public amusement. Faction puzzle games and leaderboards, plus spotting cheating.'],
+    ['Key storage and sharing', 'Not stored on our server and not shared. Your key is sent to Torn once to read your name and faction. If you tick "Remember me" it is kept only in this browser so you do not have to log in again, and you can clear it any time with Log out.'],
+    ['Key access level', 'Public. A Public Only key is enough.'],
+  ];
+  return h('div', { class: 'panel tos' }, h('h3', {}, 'How your API key is used'),
+    h('div', { class: 'scroll' }, h('table', {}, h('tbody', {}, rows.map(([a, b]) => h('tr', {}, h('th', {}, a), h('td', {}, b)))))));
+}
+
+function renderLogin(opts) {
+  const err = h('p', { class: 'err' }, (opts && opts.error) || '');
   const input = h('input', { type: 'password', autocomplete: 'off', placeholder: 'Your 16 character Torn API key', maxlength: '16', spellcheck: 'false' });
+  const remember = h('input', { type: 'checkbox', id: 'rem', checked: '' });
+  remember.checked = true;
   const form = h('form', {
     onsubmit: async (e) => {
       e.preventDefault();
       err.textContent = '';
       try {
-        await api('/api/login', { apiKey: input.value.trim() });
+        const key = input.value.trim();
+        await api('/api/login', { apiKey: key });
+        if (remember.checked) saveKey(key); else forgetKey();
         input.value = '';
-        await boot();
+        await boot(true);
       } catch (ex) { err.textContent = ex.message; }
     },
-  }, input, h('div', { class: 'row' }, h('button', { type: 'submit' }, 'Log in')), err);
+  }, input, h('label', { class: 'check', for: 'rem' }, remember, ' Remember me on this device (key stays in this browser only)'),
+  h('div', { class: 'row' }, h('button', { type: 'submit' }, 'Log in')), err);
   app.replaceChildren(h('div', { class: 'panel hero' }, anvil(),
     h('h1', {}, 'Forge ', h('span', { class: 'r' }, 'Games')),
     h('p', {}, 'Daily Torn puzzles with a faction leaderboard. Log in with a Torn API key so we know who you are.'),
-    h('div', { style: null }, form),
-    h('p', { class: 'muted small' }, 'Create a key at torn.com → Preferences → API Keys. A Public Only key is enough. ',
-      'Your key is sent to Torn once to read your name and faction. It is never saved or logged here, and you can delete the key in Torn whenever you like.')));
+    form,
+    h('p', { class: 'muted small' }, 'Create a key at torn.com → Preferences → API Keys. A Public Only key is enough. You can delete the key in Torn whenever you like.')),
+  disclosure());
 }
 
 // ---------- home ----------
@@ -548,9 +570,19 @@ async function route() {
   const fn = routes[location.hash || '#/'] || renderHome;
   try { await fn(); } catch (ex) { app.replaceChildren(h('div', { class: 'panel' }, h('p', { class: 'err' }, ex.message), h('a', { href: '#/' }, 'Back to games'))); }
 }
-async function boot() {
+async function boot(noAuto) {
   const r = await api('/api/me');
   me = r.user; skew = r.serverTime - Date.now();
+  if (!me && !noAuto && savedKey()) { // session expired: sign in again with the key kept in this browser
+    try {
+      await api('/api/login', { apiKey: savedKey() });
+      const r2 = await api('/api/me');
+      me = r2.user; skew = r2.serverTime - Date.now();
+    } catch (ex) {
+      if (ex.status && ex.status < 500 && ex.status !== 429) forgetKey();
+      return renderLogin({ error: `Saved key no longer works: ${ex.message}` });
+    }
+  }
   await route();
 }
 window.addEventListener('hashchange', route);
