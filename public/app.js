@@ -58,18 +58,12 @@ function svg(tag, attrs, ...kids) {
   kids.forEach((k) => el.append(k));
   return el;
 }
-function logo() {
-  // Red arrow plus the two white wedges that complete the X in The Next Level logo.
-  return svg('svg', { viewBox: '30 130 610 590', 'aria-hidden': 'true' },
-    svg('path', { d: 'M150 150 L305 150 L448 400 L270 690 L105 700 L270 465 L50 470 L50 345 L265 345 Z', fill: '#e8231c' }),
-    svg('path', { d: 'M455 155 L620 155 L480 390 L400 255 Z', fill: '#f4efec' }),
-    svg('path', { d: 'M470 430 L615 665 L440 675 L385 570 Z', fill: '#f4efec' }));
+const FOX = [["M6 3 L36 25 L50 21 L64 25 L94 3 L92 47 L73 79 L50 97 L27 79 L8 47 Z", "#e8231c"], ["M14 13 L29 28 L14 39 Z", "#14090a"], ["M86 13 L71 28 L86 39 Z", "#14090a"], ["M9 49 L34 57 L50 66 L66 57 L91 49 L73 79 L50 97 L27 79 Z", "#f4efec"], ["M50 21 L56 38 L50 50 L44 38 Z", "#14090a"], ["M17 31 L45 44 L45 38 L21 25 Z", "#14090a"], ["M83 31 L55 44 L55 38 L79 25 Z", "#14090a"], ["M22 38 L44 47 L40 52 L25 46 Z", "#ffc23a"], ["M78 38 L56 47 L60 52 L75 46 Z", "#ffc23a"], ["M33 43 L38 46 L35 49 L31 47 Z", "#14090a"], ["M67 43 L62 46 L65 49 L69 47 Z", "#14090a"], ["M43 84 L57 84 L50 94 Z", "#14090a"], ["M9 49 L22 56 L12 60 Z M91 49 L78 56 L88 60 Z", "#e8231c"]];
+function foxSvg(cls) {
+  return svg('svg', { viewBox: '0 0 100 100', 'aria-hidden': 'true', class: cls || null }, ...FOX.map(([d, fill]) => svg('path', { d, fill })));
 }
-function anvil() {
-  return svg('svg', { class: 'anvil', viewBox: '0 0 120 70', 'aria-hidden': 'true' },
-    svg('path', { d: 'M10 14 H84 Q100 14 112 8 Q108 28 88 32 H78 L72 44 H88 V56 H32 V44 H48 L42 32 H34 Q14 30 10 14 Z', fill: '#2b2424', stroke: '#e02a22', 'stroke-width': '3', 'stroke-linejoin': 'round' }),
-    svg('path', { d: 'M20 18 H80', stroke: '#ff8a3d', 'stroke-width': '2', opacity: '.8' }));
-}
+function logo() { return foxSvg(); }
+function anvil() { return foxSvg('fox'); }
 
 function header() {
   const hash = location.hash || '#/';
