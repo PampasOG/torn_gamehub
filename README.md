@@ -102,7 +102,7 @@ Always-open fun game under **Novelty**. It never affects points or leaderboards.
 - Hidden odds 100 : 10 : 1 (Yellow / Orange / Red), no pity. Yellow always has 1 bonus, Orange has a 5% chance of a second, Red 35%.
 - Weapons, bonus categories and Yellow/Orange/Red value ranges come from the Torn wiki and live in `scripts/build-cache.js` (run `node scripts/build-cache.js` to rebuild `content/cache.json`). Cache weapons roll damage and accuracy up to +15 over the base minimum. The Heavy and Melee pools are best-effort from the wiki tables.
 - Every pull is kept in **My pulls**. Only pulls from the current week can be displayed; others can then vote (not on their own). The most-voted display each week is Degen of the Week.
-- Weapon pictures load from torn.com using item ids fetched once from the public item list at a player's login (the key is never stored).
+- Weapon pictures are served from `public/weapons/` (see below). A weapon with no saved picture just shows its name.
 - Each pull can roll a camo (about 60% do): 12 designed skins (Urban Ash, Woodland Rot, Desert Dust, Arctic Whiteout, Crimson Tiger, Forge Fire, Toxic Spill, Midnight Hex, Tornado Alley, Blood Moon, Gold Rush, and the rare Pampas Fox) with a CS-style wear float and tier (Factory New to Battle-Scarred). Opening plays a scrolling reel that lands on the real, server-rolled pull.
 - Also in the Degen Center: Heads or Tails and Rock Paper Scissors against the house, each with best-streak, most-wins and most-played leaderboards. Nothing here affects points.
 
@@ -118,4 +118,4 @@ unset TORN_KEY
 docker compose up -d --build
 ```
 
-Pictures land in `public/weapons/` (not committed). Any weapon without a saved picture falls back to Torn's image, then to its name.
+Pictures land in `public/weapons/` (not committed). Any weapon without a saved picture shows its name instead.

@@ -27,7 +27,7 @@ function createApp({ db, content, fetchImpl = fetch, now = Date.now }) {
         defaultSrc: ["'self'"],
         scriptSrc: ["'self'"],
         styleSrc: ["'self'"],
-        imgSrc: ["'self'", 'data:', 'https://www.torn.com'],
+        imgSrc: ["'self'", 'data:'],
         connectSrc: ["'self'"],
         objectSrc: ["'none'"],
         frameAncestors: ["'none'"],
@@ -74,8 +74,6 @@ function createApp({ db, content, fetchImpl = fetch, now = Date.now }) {
         throw new torn.TornError('Sorry, these games are only open to approved factions.', 403);
       }
       auth.login(profile, req, res);
-      // Weapon picture ids (public item list). The key is used for this one call only and never stored.
-      if (!cache.hasIds()) torn.fetchItems(key, fetchImpl).then((items) => cache.saveItems(items)).catch(() => {});
       res.json({ user: { id: profile.id, name: profile.name, factionName: profile.factionName } });
     } catch (e) {
       next(e);

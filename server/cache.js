@@ -79,38 +79,21 @@ function createCache({ db, now = Date.now }) {
       user_id INTEGER NOT NULL, ts INTEGER NOT NULL,
       PRIMARY KEY (pull_id, user_id)
     );
-    CREATE TABLE IF NOT EXISTS item_ids (name TEXT PRIMARY KEY, id INTEGER NOT NULL);
   `);
 
   const pcols = db.prepare('PRAGMA table_info(cache_pulls)').all().map((c) => c.name);
   if (!pcols.includes('skin')) db.exec('ALTER TABLE cache_pulls ADD COLUMN skin TEXT');
   if (!pcols.includes('wear')) db.exec('ALTER TABLE cache_pulls ADD COLUMN wear REAL');
-  const imageFor = {};
-  const loadIds = () => { for (const r of db.prepare('SELECT name, id FROM item_ids').all()) imageFor[r.name] = r.id; };
-  loadIds();
-  const hasIds = () => Object.keys(imageFor).length > 0;
-  function saveItems(items) {
-    const ins = db.prepare('INSERT OR REPLACE INTO item_ids (name, id) VALUES (?, ?)');
-    const wanted = new Set(Object.values(data.caches).flat().map((w) => norm(w.name)));
-    db.transaction(() => {
-      for (const [id, it] of Object.entries(items || {})) {
-        const n = it && it.name ? norm(it.name) : '';
-        if (wanted.has(n)) ins.run(n, Number(id));
-      }
-    })();
-    loadIds();
-  }
-
-  const imageUrl = (name, have = localImages()) => (have.has(`${norm(name)}.png`) ? `/weapons/${norm(name)}.png` : null);
   // Torn quality %: damage and accuracy each scored against the weapon's normal 5 point range, 50/50. Cache weapons can go past 100%.
   const baseStats = {};
   for (const ws of Object.values(data.caches)) for (const w of ws) baseStats[w.name] = w;
   const qpctOf = (r) => { const b = baseStats[r.weapon]; return b ? Math.round((((r.dmg - b.dmg) / 5 + (r.acc - b.acc) / 5) / 2) * 10000) / 100 : null; };
+  const imageUrl = (name, have = localImages()) => (have.has(`${norm(name)}.png`) ? `/weapons/${norm(name)}.png` : null);
   const pullView = (r, meId) => ({
     id: r.id, cache: r.cache, cacheName: CACHES[r.cache], weapon: r.weapon, cat: r.cat, quality: r.quality,
     dmg: r.dmg, acc: r.acc, qpct: qpctOf(r), bonuses: JSON.parse(r.bonuses), pulledAt: r.pulled_at, week: r.week,
     skin: r.skin || null, wear: r.wear == null ? null : r.wear, wearName: r.wear == null ? null : wearName(r.wear),
-    displayed: !!r.displayed, image: imageUrl(r.weapon), itemId: imageFor[norm(r.weapon)] || null,
+    displayed: !!r.displayed, image: imageUrl(r.weapon),
     owner: r.name, ownerId: r.user_id, votes: r.votes || 0, voted: !!r.voted,
     canDisplay: !r.displayed && r.week === weekStart(now()) && r.user_id === meId,
   });
@@ -208,9 +191,9 @@ function createCache({ db, now = Date.now }) {
   function clearAll() { db.prepare('DELETE FROM cache_votes').run(); db.prepare('DELETE FROM cache_pulls').run(); }
 
   // Names (with picture ids) of every weapon in each cache, used only to fill the spinning reel.
-  const pools = () => { const have = localImages(); return Object.fromEntries(Object.entries(data.caches).map(([c, ws]) => [c, ws.map((w) => ({ name: w.name, image: imageUrl(w.name, have), itemId: imageFor[norm(w.name)] || null }))])); };
+  const pools = () => { const have = localImages(); return Object.fromEntries(Object.entries(data.caches).map(([c, ws]) => [c, ws.map((w) => ({ name: w.name, image: imageUrl(w.name, have) }))])); };
 
-  return { pools, open, mine, display, vote, feed, winners, leaders, remaining, clearAll, saveItems, hasIds, CACHES, WEEKLY_OPENS };
+  return { pools, open, mine, display, vote, feed, winners, leaders, remaining, clearAll, CACHES, WEEKLY_OPENS };
 }
 
 module.exports = { SKINS, wearName, createCache, rollWeapon, rollQuality, ODDS, CACHES };

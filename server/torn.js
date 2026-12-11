@@ -101,12 +101,4 @@ function isFactionAllowed(profile, allowed = config.allowedFactions) {
   });
 }
 
-// Public item list (names to ids) so cache weapons can show their picture. The key is used once and not kept.
-async function fetchItems(apiKey, fetchImpl = fetch) {
-  const url = `${config.tornApiBase}/torn/?selections=items&comment=TornFactionGames&key=${encodeURIComponent(apiKey)}`;
-  const res = await fetchImpl(url, { headers: { accept: 'application/json' } });
-  const body = await res.json();
-  return body && !body.error && body.items && typeof body.items === 'object' ? body.items : null;
-}
-
-module.exports = { fetchItems, fetchFaction, fetchProfile, normaliseProfile, isFactionAllowed, TornError };
+module.exports = { fetchFaction, fetchProfile, normaliseProfile, isFactionAllowed, TornError };

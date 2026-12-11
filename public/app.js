@@ -93,7 +93,7 @@ function disclosure() {
     ['Data storage', 'Persistent. Your Torn name, player ID, faction and game results are kept on our server for the leaderboards. Submissions are logged with a one-way hash of your IP address for anti-cheat. Ask an admin if you want your data removed.'],
     ['Data sharing', 'Faction. Your name and scores show on the leaderboards to other logged-in players. Admins can review submission logs for anti-cheat. Nothing is shared outside the hub.'],
     ['Purpose of use', 'Public amusement. Faction puzzle games and leaderboards, plus spotting cheating.'],
-    ['Key storage and sharing', 'Not stored on our server and not shared. Your key is sent to Torn to read your name and faction and, only the first time anyone logs in, the public item list (so weapon pictures can be shown). If you tick "Remember me" it is kept only in this browser so you do not have to log in again, and you can clear it any time with Log out.'],
+    ['Key storage and sharing', 'Not stored on our server and not shared. Your key is sent to Torn once to read your name and faction. If you tick "Remember me" it is kept only in this browser so you do not have to log in again, and you can clear it any time with Log out.'],
     ['Key access level', 'Public. A Public Only key is enough.'],
   ];
   return h('div', { class: 'panel tos' }, h('h3', {}, 'How your API key is used'),
@@ -873,7 +873,7 @@ const QUALITY = { yellow: 'Yellow', orange: 'Orange', red: 'Red' };
 const SKIN_CLASS = { 'Urban Ash': 'urban', 'Woodland Rot': 'woodland', 'Desert Dust': 'desert', 'Arctic Whiteout': 'arctic', 'Crimson Tiger': 'tiger', 'Forge Fire': 'forge',
   'Toxic Spill': 'toxic', 'Midnight Hex': 'hex', 'Tornado Alley': 'tornado', 'Blood Moon': 'bloodmoon', 'Gold Rush': 'gold', 'Pampas Fox': 'fox' };
 function picFor(itemId, name, image) {
-  const src = image || (itemId ? `https://www.torn.com/images/items/${itemId}/large.png` : null);
+  const src = image || null; // pictures are saved on our own server
   const img = src ? h('img', { src, alt: name, loading: 'lazy', referrerpolicy: 'no-referrer' }) : null;
   if (img) img.addEventListener('error', () => img.remove());
   return { img, fallback: img ? null : h('span', { class: 'wfallback' }, name) };
