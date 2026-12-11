@@ -143,7 +143,16 @@ function createCache({ db, now = Date.now }) {
     const p = db.prepare('SELECT * FROM cache_pulls WHERE id = ? AND user_id = ?').get(id, user.id);
     if (!p) throw new UserError('Pull not found.', 404);
     if (p.week !== weekStart(now())) throw new UserError('Only pulls from this week can be displayed. Older ones stay in your history.');
-    if (!p.displayed) db.prepare('UPDATE cache_pulls SET displayed = 1, displayed_at = ? WHERE id = ?').run(now(), id);
+    if (p.displayed) return;
+    // One showcase per member per week: a new display replaces the previous one (its votes go with it).
+    db.transaction(() => {
+      const prev = db.prepare('SELECT id FROM cache_pulls WHERE user_id = ? AND week = ? AND displayed = 1').all(user.id, p.week).map((r) => r.id);
+      for (const old of prev) {
+        db.prepare('DELETE FROM cache_votes WHERE pull_id = ?').run(old);
+        db.prepare('UPDATE cache_pulls SET displayed = 0, displayed_at = NULL WHERE id = ?').run(old);
+      }
+      db.prepare('UPDATE cache_pulls SET displayed = 1, displayed_at = ? WHERE id = ?').run(now(), id);
+    })();
   }
 
   function vote(user, id) {

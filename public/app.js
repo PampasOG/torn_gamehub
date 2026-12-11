@@ -988,7 +988,11 @@ async function renderCache() {
       cleanups.push(() => clearTimeout(timer));
     } catch (ex) { msg.className = 'msg err'; msg.textContent = ex.message; draw(); }
   }
-  const showBtn = (p) => (p.canDisplay ? h('button', { class: 'small', onclick: () => act(`/api/novelty/cache/${p.id}/display`) }, 'Display it') : null);
+  const hasShown = () => st.mine.some((x) => x.displayed && x.week === st.week);
+  const showBtn = (p) => (p.canDisplay ? h('button', { class: 'small', onclick: () => {
+    if (hasShown() && !confirm('You can only showcase one pull a week. This replaces your current one and its votes. Continue?')) return;
+    act(`/api/novelty/cache/${p.id}/display`);
+  } }, hasShown() ? 'Display instead' : 'Display it') : null);
   const badge = (p) => (p.displayed ? h('span', { class: 'badge live' }, `Displayed · ${p.votes} vote${p.votes === 1 ? '' : 's'}`) : null);
   async function drawLeaders() {
     const l = await api('/api/novelty/cache/leaders');
@@ -1018,7 +1022,7 @@ async function renderCache() {
         h('div', { class: 'cards' }, ...Object.entries(st.caches).map(([id, name]) => h('div', { class: 'card' }, h('h3', {}, name),
           h('p', { class: 'muted small' }, `${st.remaining[id]} of ${st.weeklyOpens} opens left this week`),
           h('button', { disabled: st.remaining[id] <= 0 || reel || reveal ? '' : null, onclick: () => open(id) }, 'Open')))),
-        h('p', { class: 'muted small' }, 'Opens reset every Monday (TCT). Odds are hidden. Every pull is saved in My pulls, but only pulls from this week can be displayed.'));
+        h('p', { class: 'muted small' }, 'Opens reset every Monday (TCT). Odds are hidden. Every pull is saved in My pulls. You can showcase one pull a week, from this week only; displaying another replaces it.'));
     } else if (tab === 'mine') {
       content = st.mine.length ? h('div', {}, sortBar(), h('div', { class: 'wgrid' }, ...sorted(st.mine).map((p) => weaponCard(p, h('div', { class: 'row' }, badge(p), showBtn(p), h('span', { class: 'muted small' }, p.week))))))
         : h('p', { class: 'muted' }, 'No pulls yet. Open a cache!');

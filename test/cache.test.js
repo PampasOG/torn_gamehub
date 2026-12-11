@@ -55,6 +55,14 @@ test('opens are limited per cache, history is kept, display and votes follow the
   assert.equal((await t.api('bob', 'POST', `/api/novelty/cache/${id}/vote`, {})).status, 404);
   assert.equal((await t.api('bob', 'POST', `/api/novelty/cache/${id}/display`, {})).status, 404);
   assert.equal((await t.api('alice', 'POST', `/api/novelty/cache/${id}/display`, {})).status, 200);
+  // Only one showcase per member: displaying another replaces it (and drops its votes).
+  const other = st.mine[1].id;
+  await t.api('bob', 'POST', `/api/novelty/cache/${id}/vote`, {});
+  let sw = (await t.api('alice', 'POST', `/api/novelty/cache/${other}/display`, {})).json;
+  assert.deepEqual(sw.feed.map((p) => p.id), [other]);
+  assert.equal(sw.feed[0].votes, 0);
+  sw = (await t.api('alice', 'POST', `/api/novelty/cache/${id}/display`, {})).json;
+  assert.deepEqual(sw.feed.map((p) => p.id), [id]);
   assert.equal((await t.api('alice', 'POST', `/api/novelty/cache/${id}/vote`, {})).status, 400); // own pull
   let b = (await t.api('bob', 'POST', `/api/novelty/cache/${id}/vote`, {})).json;
   assert.equal(b.feed[0].votes, 1);
