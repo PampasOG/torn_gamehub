@@ -878,11 +878,6 @@ function picFor(itemId, name, image) {
   if (img) img.addEventListener('error', () => img.remove());
   return { img, fallback: img ? null : h('span', { class: 'wfallback' }, name) };
 }
-function wearBar(w) {
-  const mark = h('i');
-  mark.style.left = `${(w * 100).toFixed(1)}%`; // set through the CSSOM, which the CSP allows (style attributes are blocked)
-  return h('div', { class: 'wearbar', title: `Float ${w.toFixed(4)}` }, mark);
-}
 function weaponCard(p, actions) {
   const { img, fallback } = picFor(p.itemId, p.weapon, p.image);
   const pic = h('div', { class: 'wpic' }, img, fallback); // camo is shown as text and a wear bar, not painted on the picture
@@ -891,7 +886,6 @@ function weaponCard(p, actions) {
     h('div', { class: 'wname' }, p.weapon),
     p.qpct != null ? h('div', { class: 'wq' }, `Quality ${p.qpct.toFixed(2)}%`) : null,
     h('div', { class: 'skinline' }, p.skin ? `${p.skin} · ${p.wearName}` : 'Stock (no camo)'),
-    p.wear != null ? wearBar(p.wear) : null,
     p.wear != null ? h('div', { class: 'muted small' }, `Float ${p.wear.toFixed(4)}`) : null,
     h('div', { class: 'muted small' }, `${QUALITY[p.quality]} · ${p.cacheName}`),
     h('ul', { class: 'wbonus' }, ...p.bonuses.map((b) => h('li', {}, `${b.name} ${b.value}${b.unit.startsWith('%') ? '' : ' '}${b.unit}`))),
