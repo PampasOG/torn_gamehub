@@ -235,3 +235,6 @@ select:focus { outline: 2px solid var(--red); }
 
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; border: 0 !important; }
 .dot.q-yellow { background: #d9c21b; } .dot.q-orange { background: #ff8a3d; } .dot.q-red { background: #e02a22; }
+
+.skipopt { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; }
+.skipopt input { width: 18px; height: 18px; accent-color: var(--red); }

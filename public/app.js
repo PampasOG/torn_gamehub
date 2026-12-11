@@ -937,6 +937,18 @@ async function renderCache() {
     try { st = await api(path, {}); msg.textContent = ''; } catch (ex) { msg.className = 'msg err'; msg.textContent = ex.message; }
     draw();
   }
+  const SKIP_KEY = 'tnl-skip-anim';
+  let skipAnim = false;
+  try { skipAnim = localStorage.getItem(SKIP_KEY) === '1'; } catch (e) { /* storage unavailable */ }
+  const skipBox = () => {
+    const box = h('input', { type: 'checkbox', id: 'skipanim' });
+    box.checked = skipAnim;
+    box.addEventListener('change', () => {
+      skipAnim = box.checked;
+      try { localStorage.setItem(SKIP_KEY, skipAnim ? '1' : '0'); } catch (e) { /* ignore */ }
+    });
+    return h('label', { class: 'skipopt', for: 'skipanim' }, box, ' Skip animations (until you untick this)');
+  };
   let sortBy = 'new'; let colour = 'all';
   const RANK = { red: 3, orange: 2, yellow: 1 };
   const sorted = (list) => {
@@ -971,8 +983,9 @@ async function renderCache() {
     try {
       const r = await api('/api/novelty/cache/open', { cache: c });
       msg.textContent = ''; last = null; tab = 'open';
-      reel = { pull: r.pull, items: reelItems(st.pools[c], r.pull) };
       st.remaining = r.remaining;
+      if (skipAnim) { reveal = { pull: r.pull }; return showResult(); }
+      reel = { pull: r.pull, items: reelItems(st.pools[c], r.pull) };
       draw();
       const track = body.querySelector('.reel-track');
       const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1022,6 +1035,7 @@ async function renderCache() {
         h('div', { class: 'cards' }, ...Object.entries(st.caches).map(([id, name]) => h('div', { class: 'card' }, h('h3', {}, name),
           h('p', { class: 'muted small' }, `${st.remaining[id]} of ${st.weeklyOpens} opens left this week`),
           h('button', { disabled: st.remaining[id] <= 0 || reel || reveal ? '' : null, onclick: () => open(id) }, 'Open')))),
+        h('p', {}, skipBox()),
         h('p', { class: 'muted small' }, 'Opens reset every Monday (TCT). Odds are hidden. Every pull is saved in My pulls. You can showcase one pull a week, from this week only; displaying another replaces it.'));
     } else if (tab === 'mine') {
       content = st.mine.length ? h('div', {}, sortBar(), h('div', { class: 'wgrid' }, ...sorted(st.mine).map((p) => weaponCard(p, h('div', { class: 'row' }, badge(p), showBtn(p), h('span', { class: 'muted small' }, p.week))))))
