@@ -238,3 +238,6 @@ select:focus { outline: 2px solid var(--red); }
 
 .skipopt { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; }
 .skipopt input { width: 18px; height: 18px; accent-color: var(--red); }
+
+.wcard .row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; }
+.wcard .row button { flex: 0 0 auto; width: auto; }

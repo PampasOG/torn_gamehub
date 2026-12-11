@@ -885,8 +885,7 @@ function wearBar(w) {
 }
 function weaponCard(p, actions) {
   const { img, fallback } = picFor(p.itemId, p.weapon, p.image);
-  const pic = h('div', { class: `wpic ${p.skin ? `skin skin-${SKIN_CLASS[p.skin] || 'urban'}` : ''}` }, img, fallback);
-  if (p.wear != null) pic.style.setProperty('--wear', String(p.wear));
+  const pic = h('div', { class: 'wpic' }, img, fallback); // camo is shown as text and a wear bar, not painted on the picture
   return h('div', { class: `wcard q-${p.quality}` }, pic,
     h('div', { class: 'wstats' }, h('span', {}, `✶ ${p.dmg.toFixed(2)}`), h('span', {}, `⌖ ${p.acc.toFixed(2)}`)),
     h('div', { class: 'wname' }, p.weapon),
@@ -1031,7 +1030,8 @@ async function renderCache() {
       content = h('div', {},
         reel ? h('div', { class: 'panel' }, reelView(reel.items).box, h('div', { class: 'row' }, h('button', { class: 'ghost small', onclick: () => finishReel(true) }, 'Skip'))) : null,
         reveal ? h('div', { class: 'panel center' }, crateView(reveal.pull), h('div', { class: 'row quick-btns' }, h('button', { class: 'ghost small', onclick: showResult }, 'Skip'))) : null,
-        last ? h('div', { class: 'panel center' }, h('h3', {}, 'You pulled'), weaponCard(last, showBtn(last))) : null,
+        last ? h('div', { class: 'panel center' }, h('h3', {}, 'You pulled'), weaponCard(last, h('div', { class: 'row quick-btns' }, showBtn(last),
+          h('button', { class: 'ghost small', disabled: st.remaining[last.cache] <= 0 ? '' : null, title: `${st.remaining[last.cache]} opens left this week`, onclick: () => open(last.cache) }, st.remaining[last.cache] > 0 ? 'Open again' : 'No opens left')))) : null,
         h('div', { class: 'cards' }, ...Object.entries(st.caches).map(([id, name]) => h('div', { class: 'card' }, h('h3', {}, name),
           h('p', { class: 'muted small' }, `${st.remaining[id]} of ${st.weeklyOpens} opens left this week`),
           h('button', { disabled: st.remaining[id] <= 0 || reel || reveal ? '' : null, onclick: () => open(id) }, 'Open')))),
